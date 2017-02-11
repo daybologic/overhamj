@@ -10,14 +10,11 @@ package org.overchat.overham;
  
 import static spark.Spark.*;
 
+import org.overchat.overham.Server;
+
 public class Main {
 
-	/**
-	 * 
-	 */
-	public Main() {
-		// TODO Auto-generated constructor stub
-	}
+	private static Server server = new Server();
 
 	/**
 	 * @param args
@@ -25,7 +22,7 @@ public class Main {
 	public static void main(String[] args) {
 		// TODO Auto-generated method stub
 		System.out.println("Initializing overhamj server");
-        get("/hello", (req, res) -> "Hello World");
+		get("/system/uptime", (req, res) -> server.moduleLookup("System").call("uptime"));
 		//System.exit(0);
 	}
 }
