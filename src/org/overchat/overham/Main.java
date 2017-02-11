@@ -7,6 +7,9 @@ package org.overchat.overham;
  * @author duncan.palmer
  *
  */
+ 
+import static spark.Spark.*;
+
 public class Main {
 
 	/**
@@ -22,7 +25,7 @@ public class Main {
 	public static void main(String[] args) {
 		// TODO Auto-generated method stub
 		System.out.println("Initializing overhamj server");
+        get("/hello", (req, res) -> "Hello World");
 		System.exit(0);
 	}
-
 }
