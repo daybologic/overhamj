@@ -26,6 +26,6 @@ public class Main {
 		// TODO Auto-generated method stub
 		System.out.println("Initializing overhamj server");
         get("/hello", (req, res) -> "Hello World");
-		System.exit(0);
+		//System.exit(0);
 	}
 }
