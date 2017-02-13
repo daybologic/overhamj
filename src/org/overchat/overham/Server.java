@@ -19,11 +19,28 @@ public class Server {
 	 */
 	public Server() {
 		// TODO Auto-generated constructor stub
-		this.classLoader = new Loader();
+		this.classLoader = new Loader(classLoader);
 		Thread.currentThread().setContextClassLoader(classLoader);
 	}
 
 	public Module moduleLookup(final String name) {
-		return new Dummy();
+		Class<?> moduleClass = null;
+		try {
+			moduleClass = classLoader.loadClass("org.overchat.overham.module." + name);
+		} catch (ClassNotFoundException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+		Module module = null;
+		try {
+			module = (Module) moduleClass.newInstance();
+		} catch (InstantiationException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IllegalAccessException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return module;
 	}
 }
