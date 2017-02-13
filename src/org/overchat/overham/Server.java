@@ -14,6 +14,8 @@ import org.overchat.overham.module.interfaces.Module;
 public class Server {
 
 	Loader classLoader;
+	final private long startTime;
+
 	/**
 	 * 
 	 */
@@ -21,6 +23,7 @@ public class Server {
 		// TODO Auto-generated constructor stub
 		this.classLoader = new Loader(classLoader);
 		Thread.currentThread().setContextClassLoader(classLoader);
+		this.startTime = java.lang.System.currentTimeMillis();
 	}
 
 	public Module moduleLookup(final String name) {
@@ -41,6 +44,15 @@ public class Server {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+		
+		if (module != null) {
+			module.init(this)
+;		}
+	
 		return module;
+	}
+	
+	public long getStartTime() {
+		return this.startTime;
 	}
 }

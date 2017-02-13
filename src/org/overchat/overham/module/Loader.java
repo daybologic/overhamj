@@ -31,14 +31,14 @@ public class Loader extends ClassLoader {
 
 	// Adding dynamically created classes
 	public void defineClass(String name, Class<?> clazz) {
-		System.out.println("DefineClass " + name);
+		java.lang.System.out.println("DefineClass " + name);
 		classesMap.put(name, clazz);
 	}
 
 	@Override
 	protected Class<?> findClass(String name) throws ClassNotFoundException {
 		// load from parent
-		System.out.println("findClass " + name);
+		java.lang.System.out.println("findClass " + name);
 		String urlName = name.replace('.', '/');
 		Class<?> result = findLoadedClass(name);
 		if (result != null) {
