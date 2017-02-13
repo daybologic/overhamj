@@ -23,6 +23,7 @@ public class Main {
 		// TODO Auto-generated method stub
 		System.out.println("Initializing overhamj server");
 		get("/system/uptime", (req, res) -> server.moduleLookup("System").call("uptime"));
+		get("/dummy/test", (req, res) -> server.moduleLookup("Dummy").call("test"));
 		//System.exit(0);
 	}
 }
