@@ -3,7 +3,14 @@
  */
 package org.overchat.overham.module;
 
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.ClassLoader;
+import java.net.URL;
+
+import org.overchat.overham.module.interfaces.Module;
 
 /**
  * @author david.palmer
@@ -11,7 +18,7 @@ import java.lang.ClassLoader;
  */
 
 public class Loader extends ClassLoader {
-	//protected URL urlBase;	
+	protected URL urlBase;	
 	public boolean printLoadMessages = true;
 	/**
 	 * 
@@ -33,12 +40,13 @@ public class Loader extends ClassLoader {
     //         return result;
 	//}
 	
-	protected Class loadClass(String name, boolean resolve) {
-	Class c;
+	@SuppressWarnings("unchecked")
+	protected Class<Module> loadClass(String name, boolean resolve) throws ClassCastException {
+	Class<Module> c;
 	SecurityManager sm = System.getSecurityManager();
 
 	// Step 1 -- Check for a previously loaded class
-	c = findLoadedClass(name);
+	c = this.findClass(name); // Should be findLoadedClass
 	if (c != null)
 		return c;
 		
@@ -52,12 +60,12 @@ public class Loader extends ClassLoader {
 	// Step 3 -- Check for system class first
 	try {
 		// In 1.2 only, defer to another class loader if available
-		if (parent != null)
-			c = parent.loadClass(name, resolve);
+		if (this.getParent() != null)
+			c = (Class<Module>) this.getParent().loadClass(name);
 		else
 
 		// Call this method in both 1.1 and 1.2
-	    		c = findSystemClass(name);
+	    		c = (Class<Module>) this.findSystemClass(name);
 
 		if (c != null)
 			return c;
@@ -77,7 +85,7 @@ public class Loader extends ClassLoader {
 
 	// Step 6 and 7 -- Define the class from the data; this also
 	//		 passes the data through the bytecode verifier
-	c = defineClass(name, data, 0, data.length);
+	c = (Class<Module>) defineClass(name, data, 0, data.length);
 
 	// Step 8 -- Resolve the internal references of the class
 	if (resolve)
@@ -86,10 +94,14 @@ public class Loader extends ClassLoader {
 	return c;
 	}
 	
-}
 
 
-	public JavaRunnerLoader(String base, ClassLoader parent) {
+	private byte[] lookupData(String name) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	public Loader(String base, ClassLoader parent) {
 		super(parent);
 		try {
 			if (!(base.endsWith("/")))
@@ -117,10 +129,10 @@ public class Loader extends ClassLoader {
 		return baos.toByteArray();
 	}
 
-	protected Class findClass(String name) {
+	protected Class<Module> findClass(String name) throws ClassCastException {
 		String urlName = name.replace('.', '/');
 		byte buf[];
-		Class cl;
+		Class<Module> cl;
 
 		SecurityManager sm = System.getSecurityManager();
 		if (sm != null) {
@@ -134,7 +146,7 @@ public class Loader extends ClassLoader {
 				System.out.println("Loading " + url);
 			InputStream is = url.openConnection().getInputStream();
 			buf = getClassBytes(is);
-			cl = defineClass(name, buf, 0, buf.length, null);
+			cl = (Class<Module>) this.defineClass(name, buf, 0, buf.length, null);
 			return cl;
 		} catch (Exception e) {
 			System.out.println("Can't load " + name + ": " + e);
