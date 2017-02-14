@@ -38,16 +38,9 @@
  */
 package org.overchat.overham.module;
 
-import java.io.BufferedInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.lang.ClassLoader;
-import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
-
-import org.overchat.overham.module.interfaces.Module;
 
 /**
  *
@@ -59,7 +52,6 @@ public class Loader extends ClassLoader {
 
 	public Loader(ClassLoader parent) {
 		super(parent);
-		//super(sun.misc.Launcher.getLauncher().getClassLoader());
 	}
 
 	// Adding dynamically created classes

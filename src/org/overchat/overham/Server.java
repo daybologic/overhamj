@@ -56,13 +56,15 @@ public class Server {
 
 	public Module moduleLookup(final String name) {
 		Class<?> moduleClass = null;
+		Module module = null;
+
 		try {
 			moduleClass = classLoader.loadClass("org.overchat.overham.modules." + name);
 		} catch (ClassNotFoundException e1) {
 			// TODO Auto-generated catch block
 			e1.printStackTrace();
 		}
-		Module module = null;
+
 		try {
 			module = (Module) moduleClass.newInstance();
 		} catch (InstantiationException e) {
@@ -72,14 +74,20 @@ public class Server {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		
+
 		if (module != null) {
 			module.init(this)
 ;		}
-	
+
 		return module;
 	}
-	
+
+	/**
+	 * Primarily of importance to the System module's uptime
+	 * function.  Any module is allowed to query when the server started.
+	 * The result is the value of java.lang.System.currentTimeMillis() as
+	 * it was when the Server was created.
+	 */
 	public long getStartTime() {
 		return this.startTime;
 	}
