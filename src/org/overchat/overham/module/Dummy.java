@@ -30,33 +30,38 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+/**
+ * This is the Dummy module.  This serves as an example on which to base real
+ * modules.  This provides no useful services to users of the REST service.
+ * It can also be used as a mock service for certain unit tests.
+ * @author duncan.palmer
+ */
 package org.overchat.overham.module;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.interfaces.Module;
 
 /**
- * @author duncan.palmer
- *
+ * Dummy module - provides no useful services.
+ * This is the Dummy module class implementing a basic Module interface,
+ * but providing no useful services.
  */
 public class Dummy extends Base implements Module {
 
 	/**
-	 * 
+	 * This is the main entrypoint which is called with the name of the method the
+	 * user requested to call.  A JSON structure is returned.
+	 * @param name
 	 */
-	public Dummy() {
-		// TODO Auto-generated constructor stub
-	}
-
 	@Override
 	public String call(String name) {
 		// TODO Auto-generated method stub
 		return "Dummy module call: " + name;
 	}
 
-	@Override
-	public void init(Server server) {
+	//@Override
+	//public void init(Server server) {
 		// TODO Auto-generated method stub
-	}
+	//}
 
 }
