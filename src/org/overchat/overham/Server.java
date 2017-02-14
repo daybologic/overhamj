@@ -32,7 +32,6 @@
 
 package org.overchat.overham;
 
-import org.overchat.overham.module.Dummy;
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
 
@@ -58,7 +57,7 @@ public class Server {
 	public Module moduleLookup(final String name) {
 		Class<?> moduleClass = null;
 		try {
-			moduleClass = classLoader.loadClass("org.overchat.overham.module." + name);
+			moduleClass = classLoader.loadClass("org.overchat.overham.modules." + name);
 		} catch (ClassNotFoundException e1) {
 			// TODO Auto-generated catch block
 			e1.printStackTrace();

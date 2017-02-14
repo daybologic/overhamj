@@ -30,9 +30,9 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-package org.overchat.overham.module;
+package org.overchat.overham.modules;
 
-import org.overchat.overham.Server;
+import org.overchat.overham.module.Base;
 import org.overchat.overham.module.interfaces.Module;
 
 /**

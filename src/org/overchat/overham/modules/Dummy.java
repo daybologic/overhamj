@@ -36,9 +36,9 @@
  * It can also be used as a mock service for certain unit tests.
  * @author duncan.palmer
  */
-package org.overchat.overham.module;
+package org.overchat.overham.modules;
 
-import org.overchat.overham.Server;
+import org.overchat.overham.module.Base;
 import org.overchat.overham.module.interfaces.Module;
 
 /**
@@ -58,10 +58,4 @@ public class Dummy extends Base implements Module {
 		// TODO Auto-generated method stub
 		return "Dummy module call: " + name;
 	}
-
-	//@Override
-	//public void init(Server server) {
-		// TODO Auto-generated method stub
-	//}
-
 }
