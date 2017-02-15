@@ -33,6 +33,7 @@
 package org.overchat.overham.modules;
 
 import java.util.List;
+import net.sf.json.*;
 
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.interfaces.Module;
@@ -66,12 +67,10 @@ public class System extends Base implements Module {
 	}
 
 	protected String userModules() {
-		String result = "";// TODO: Should return JSON
+		JSONObject jsonObject = new JSONObject();
 		List<String> modules = this.modules();
-		for (String module : modules) {
-			result = result + module + ","; // Inefficient, I know
-		}
-		return result;
+		jsonObject.accumulate("data", modules);
+		return jsonObject.toString();
 	}
 
 	@Override
