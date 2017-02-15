@@ -61,6 +61,7 @@ public class Main {
 		System.out.println("Initializing overhamj server");
 		get("/system/uptime", (req, res) -> server.moduleLookup("System").call("uptime")); // This should not be here
 		get("/dummy/test", (req, res) -> server.moduleLookup("Dummy").call("test")); // This should not be here
+		get("/system/modules", (req, res) -> server.moduleLookup("System").call("modules")); // This should not be here
 		//System.exit(0);
 	}
 }

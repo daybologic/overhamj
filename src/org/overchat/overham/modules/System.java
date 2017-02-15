@@ -32,6 +32,9 @@
 
 package org.overchat.overham.modules;
 
+import java.util.List;
+import net.sf.json.*;
+
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.interfaces.Module;
 
@@ -50,9 +53,24 @@ public class System extends Base implements Module {
 	public System() {
 	}
 
-	protected String userUptime() {
+	protected Long uptime() {
 		Long uptime = new Long((java.lang.System.currentTimeMillis() - this.owner.getStartTime())/ 1000L);
-		return uptime.toString();
+		return uptime;
+	}
+
+	protected List<String> modules() {
+		return this.owner.modules();
+	}
+
+	protected String userUptime() {
+		return this.uptime().toString(); // TODO: Should return JSON
+	}
+
+	protected String userModules() {
+		JSONObject jsonObject = new JSONObject();
+		List<String> modules = this.modules();
+		jsonObject.accumulate("data", modules);
+		return jsonObject.toString();
 	}
 
 	@Override
@@ -60,6 +78,8 @@ public class System extends Base implements Module {
 		// TODO Auto-generated method stub
 		if (name.equals("uptime")) {
 			return this.userUptime();
+		} else if (name.equals("modules")) {
+			return this.userModules();
 		} else {
 			return "System module call: " + name;
 		}

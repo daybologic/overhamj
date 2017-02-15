@@ -32,6 +32,11 @@
 
 package org.overchat.overham;
 
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.commons.io.FilenameUtils;
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
 
@@ -90,5 +95,22 @@ public class Server {
 	 */
 	public long getStartTime() {
 		return this.startTime;
+	}
+
+	public List<String> modules() {
+		List<String> modules = new ArrayList<String>();
+		final String path = "bin/org/overchat/overham/modules/";
+
+		File[] files = new File(path).listFiles();
+		if (files != null) {
+			for (File file : files) {
+				if (!file.isFile()) { continue; }
+				if (!file.toString().endsWith(".class")) { continue; }
+				String fileNameWithOutExt = FilenameUtils.removeExtension(file.toString());
+				String fileNameWithOutPath = FilenameUtils.getBaseName(fileNameWithOutExt);
+				modules.add(fileNameWithOutPath);
+			}
+		}
+		return modules;
 	}
 }
