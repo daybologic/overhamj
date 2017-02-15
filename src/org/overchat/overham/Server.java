@@ -33,16 +33,12 @@
 package org.overchat.overham;
 
 import java.io.File;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.swing.filechooser.FileNameExtensionFilter;
-
+import org.apache.commons.io.FilenameUtils;
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
-import org.apache.commons.io.FilenameUtils;
-import org.springframework.util.AntPathMatcher;
 
 /**
  * @author duncan.palmer
@@ -103,12 +99,8 @@ public class Server {
 
 	public List<String> modules() {
 		List<String> modules = new ArrayList<String>();
-		//String glob = "*.jar";
-		String path = "bin/org/overchat/overham/modules/";
-		//URL dummyClass = Thread.currentThread().getContextClassLoader().getResource(path + "Dummy.class");
-		//java.lang.System.out.println(dummyClass != null ? dummyClass.toString() : "<null>");
-		//AntPathMatcher pathMatcher = new AntPathMatcher();
-		//pathMatcher.match(glob, path);
+		final String path = "bin/org/overchat/overham/modules/";
+
 		File[] files = new File(path).listFiles();
 		if (files != null) {
 			for (File file : files) {
