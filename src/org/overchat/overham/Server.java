@@ -35,6 +35,7 @@ package org.overchat.overham;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import static spark.Spark.*;
 
 import org.apache.commons.io.FilenameUtils;
 import org.overchat.overham.module.Loader;
@@ -112,5 +113,11 @@ public class Server {
 			}
 		}
 		return modules;
+	}
+
+	public void init() {
+		get("/system/uptime", (req, res) -> moduleLookup("System").call("uptime")); // This should not be here
+		get("/dummy/test", (req, res) -> moduleLookup("Dummy").call("test")); // This should not be here
+		get("/system/modules", (req, res) -> moduleLookup("System").call("modules")); // This should not be here
 	}
 }
