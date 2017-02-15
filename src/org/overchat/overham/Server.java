@@ -33,11 +33,15 @@
 package org.overchat.overham;
 
 import java.io.File;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.filechooser.FileNameExtensionFilter;
+
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
+import org.apache.commons.io.FilenameUtils;
 import org.springframework.util.AntPathMatcher;
 
 /**
@@ -98,18 +102,21 @@ public class Server {
 	}
 
 	public List<String> modules() {
-		int index = 0;
 		List<String> modules = new ArrayList<String>();
-		String glob = "*.jar";
-		String path = "org/overchat/overham/modules/";
-		String dummy = Thread.currentThread().getContextClassLoader().getResource("Dummy.class").getPath();
-		java.lang.System.out.println(dummy);
-		AntPathMatcher pathMatcher = new AntPathMatcher();
-		pathMatcher.match(glob, path);
+		//String glob = "*.jar";
+		String path = "bin/org/overchat/overham/modules/";
+		//URL dummyClass = Thread.currentThread().getContextClassLoader().getResource(path + "Dummy.class");
+		//java.lang.System.out.println(dummyClass != null ? dummyClass.toString() : "<null>");
+		//AntPathMatcher pathMatcher = new AntPathMatcher();
+		//pathMatcher.match(glob, path);
 		File[] files = new File(path).listFiles();
 		if (files != null) {
 			for (File file : files) {
-				modules.set(index++, file.toString());
+				if (!file.isFile()) { continue; }
+				if (!file.toString().endsWith(".class")) { continue; }
+				String fileNameWithOutExt = FilenameUtils.removeExtension(file.toString());
+				String fileNameWithOutPath = FilenameUtils.getBaseName(fileNameWithOutExt);
+				modules.add(fileNameWithOutPath);
 			}
 		}
 		return modules;
