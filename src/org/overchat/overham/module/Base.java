@@ -44,6 +44,8 @@ import java.util.Map;
 
 import org.overchat.overham.Server;
 
+import net.sf.json.JSONObject;
+
 /**
  * This is the Base class on which all modules under the org.overchat.overham.modules.* package
  * are based.  All classes must extend org.overchat.overham.module.Base
@@ -77,5 +79,32 @@ public abstract class Base {
 
 	public List<String> calls() {
 		return new ArrayList<String>(userMethodMap.keySet());
+	}
+
+	/**
+	 * This call is used when call() is used against a module, but that method does not
+	 * exist.
+	 */
+	 protected JSONObject noSuchCall(JSONObject output) {
+	 	output.accumulate("error", "No such call");
+	 	return output;
+	 }
+
+	public String callAndDecode(final String methodName) {
+		JSONObject result = this.call(methodName);
+
+		if (result == null) {
+			result = new JSONObject();
+			result.accumulate("error", "Null result");
+		}
+
+		return result.toString();
+	}
+
+	/**
+	 * This basic call should be overridden in subclasses
+	 */
+	public JSONObject call(final String methodName) {
+		return null;
 	}
 }

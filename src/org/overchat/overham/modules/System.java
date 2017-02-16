@@ -32,6 +32,7 @@
 
 package org.overchat.overham.modules;
 
+import java.util.HashMap;
 import java.util.List;
 import net.sf.json.*;
 
@@ -63,26 +64,29 @@ public class System extends Base implements Module {
 		return this.owner.modules();
 	}
 
-	protected String userUptime() {
-		return this.uptime().toString(); // TODO: Should return JSON
+	protected JSONObject userUptime(JSONObject output) {
+		Long uptime = this.uptime();
+		HashMap<String,Long> data = new HashMap<String,Long>();
+		data.put("seconds", uptime);
+		output.accumulate("data", data);
+		return output;
 	}
 
-	protected String userModules() {
-		JSONObject jsonObject = new JSONObject();
+	protected JSONObject userModules(JSONObject output) {
 		List<String> modules = this.modules();
-		jsonObject.accumulate("data", modules);
-		return jsonObject.toString();
+		output.accumulate("data", modules);
+		return output;
 	}
 
 	@Override
-	public String call(String name) {
-		// TODO Auto-generated method stub
+	public JSONObject call(final String name) {
+		JSONObject jsonObject = new JSONObject();
 		if (name.equals("uptime")) {
-			return this.userUptime();
+			return this.userUptime(jsonObject);
 		} else if (name.equals("modules")) {
-			return this.userModules();
+			return this.userModules(jsonObject);
 		} else {
-			return "System module call: " + name;
+			return this.noSuchCall(jsonObject);
 		}
 	}
 

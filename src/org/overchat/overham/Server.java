@@ -82,8 +82,8 @@ public class Server {
 		}
 
 		if (module != null) {
-			module.init(this)
-;		}
+			module.init(this);
+		}
 
 		return module;
 	}
@@ -126,7 +126,7 @@ public class Server {
 			List<String> methods = module.calls();
 			for (String methodName : methods) {
 				get(String.format("/%s/%s", moduleName.toLowerCase(), methodName), (req, res)
-				    -> moduleLookup(moduleName).call(methodName));
+				    -> moduleLookup(moduleName).callAndDecode(methodName));
 			}
 		}
 	}
