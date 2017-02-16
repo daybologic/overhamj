@@ -39,6 +39,8 @@
  */
 package org.overchat.overham.module.interfaces;
 
+import java.util.List;
+
 import org.overchat.overham.Server;
 
 /**
@@ -52,6 +54,12 @@ public interface Module {
 	 * and a JSON result is returned.
 	 */
 	public String call(final String name);
+
+	/**
+	 * Returns a list of supported user commands.
+	 * This list is in addition to any mandatory calls (TODO)
+	 */
+	List<String> calls();
 
 	/**
 	 * Initialze a module.
