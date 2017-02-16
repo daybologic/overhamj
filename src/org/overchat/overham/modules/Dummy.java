@@ -71,7 +71,7 @@ public class Dummy extends Base implements Module {
 
 	@Override
 	public void init(Server server) {
-		super.init(owner);
+		super.init(server);
 		this.userMethodMap.put("noop", null);
 	}
 }
