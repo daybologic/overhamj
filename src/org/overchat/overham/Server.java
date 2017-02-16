@@ -122,6 +122,7 @@ public class Server {
 		List<String> modules = this.modules();
 		for (String moduleName : modules) { // First letter is uppercase
 			Module module = this.moduleLookup(moduleName);
+			if (module == null) continue;
 			List<String> methods = module.calls();
 			for (String methodName : methods) {
 				get(String.format("/%s/%s", moduleName.toLowerCase(), methodName), (req, res)

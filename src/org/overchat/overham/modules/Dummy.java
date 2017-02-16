@@ -59,7 +59,7 @@ public class Dummy extends Base implements Module {
 	@Override
 	public String call(String name) {
 		// TODO Auto-generated method stub
-		if (name.equals(name)) {
+		if (name.equals("noop")) {
 			return userNoop();
 		}
 		return "Dummy module call: " + name;
