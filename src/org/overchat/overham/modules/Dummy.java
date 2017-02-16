@@ -38,6 +38,9 @@
  */
 package org.overchat.overham.modules;
 
+import java.util.HashMap;
+
+import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.interfaces.Module;
 
@@ -56,6 +59,19 @@ public class Dummy extends Base implements Module {
 	@Override
 	public String call(String name) {
 		// TODO Auto-generated method stub
+		if (name.equals("noop")) {
+			return userNoop();
+		}
 		return "Dummy module call: " + name;
+	}
+
+	public String userNoop() {
+		return "Hello world"; // TODO: Should be JSON
+	}
+
+	@Override
+	public void init(Server server) {
+		super.init(server);
+		this.userMethodMap.put("noop", null);
 	}
 }

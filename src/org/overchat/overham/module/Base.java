@@ -37,6 +37,11 @@
  */
 package org.overchat.overham.module;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.overchat.overham.Server;
 
 /**
@@ -52,6 +57,11 @@ public abstract class Base {
 	protected Server owner; // FIXME should not be modifiable from subclasses
 
 	/**
+	 * TODO
+	 */
+	protected Map<String, Integer> userMethodMap; // TODO Integer will one day be function pointer?
+
+	/**
 	 * Module initialization routine (used instead of a standard constructor).
 	 * As we are using a custom module loader - derived from ClassLoader
 	 * (org.overchat.overham.module.Loader)
@@ -62,5 +72,10 @@ public abstract class Base {
 	 */
 	public void init(Server server) {
 		this.owner = server;
+		this.userMethodMap = new HashMap<String, Integer>();
+	}
+
+	public List<String> calls() {
+		return new ArrayList<String>(userMethodMap.keySet());
 	}
 }
