@@ -38,11 +38,11 @@
  */
 package org.overchat.overham.modules;
 
-import java.util.HashMap;
-
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.interfaces.Module;
+
+import net.sf.json.JSONObject;
 
 /**
  * Dummy module - provides no useful services.
@@ -57,16 +57,17 @@ public class Dummy extends Base implements Module {
 	 * @param name
 	 */
 	@Override
-	public String call(String name) {
-		// TODO Auto-generated method stub
+	public JSONObject call(final String name) {
+		JSONObject jsonObject = new JSONObject();
 		if (name.equals("noop")) {
-			return userNoop();
+			return userNoop(jsonObject);
 		}
-		return "Dummy module call: " + name;
+		return null;
 	}
 
-	public String userNoop() {
-		return "Hello world"; // TODO: Should be JSON
+	public JSONObject userNoop(JSONObject output) {
+		output.accumulate("data", "Hello world");
+		return output;
 	}
 
 	@Override
