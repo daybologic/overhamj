@@ -35,6 +35,7 @@ package org.overchat.overham.modules;
 import java.util.List;
 import net.sf.json.*;
 
+import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.interfaces.Module;
 
@@ -83,5 +84,12 @@ public class System extends Base implements Module {
 		} else {
 			return "System module call: " + name;
 		}
+	}
+
+	@Override
+	public void init(Server server) {
+		super.init(server);
+		this.userMethodMap.put("modules", null);
+		this.userMethodMap.put("uptime", null);
 	}
 }
