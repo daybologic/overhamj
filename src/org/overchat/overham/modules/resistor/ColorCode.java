@@ -51,4 +51,12 @@ class ColorCode {
 	public Integer bandCount() {
 		return new Integer(this.colors.size());
 	}
+
+	public Object getColor(int gridPos) {
+		if (this.colors.size() > gridPos) {
+			return this.colors.get(gridPos);
+		} else {
+			throw new ArrayIndexOutOfBoundsException(gridPos);
+		}
+	}
 }

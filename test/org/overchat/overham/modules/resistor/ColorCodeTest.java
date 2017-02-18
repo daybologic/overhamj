@@ -56,4 +56,34 @@ public class ColorCodeTest {
 
 		assertEquals("GRV", this.sut.toString());
 	}
+
+	@Test
+	public void testOutOfBounds() {
+		Throwable e = null;
+		try {
+			this.sut.setColor(3, Color.BLACK);
+		} catch (Throwable ex) {
+			e = ex;
+		}
+		assertTrue(e instanceof ArrayIndexOutOfBoundsException);
+
+		e = null;
+		try {
+			this.sut.getColor(3);
+		} catch (Throwable ex) {
+			e = ex;
+		}
+
+		assertTrue(e instanceof ArrayIndexOutOfBoundsException);
+	}
+
+	@Test
+	public void testDefaultsInGrid() {
+		int c = this.sut.bandCount();
+		assertEquals(3, c);
+
+		for (int i = 0; i < c; i++) {
+			assertEquals(Color.BLACK, this.sut.getColor(i));
+		}
+	}
 }
