@@ -5,7 +5,7 @@ package org.overchat.overham.modules.resistor;
  * This enum represents a single color band available
  * for a resistor.
  */
-enum Color {
+public enum Color {
 	BLACK,  //  0
 	BROWN,  //  1
 	RED,    //  2

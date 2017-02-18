@@ -38,10 +38,14 @@
  */
 package org.overchat.overham.modules;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
+import org.overchat.overham.modules.resistor.Color;
 import org.overchat.overham.modules.resistor.ColorCode;
 import org.overchat.overham.modules.resistor.Encoder;
 
@@ -72,21 +76,43 @@ public class Resistor extends Base implements Module {
 		return null;
 	}
 
+	@SuppressWarnings("unchecked")
 	public JSONObject userEncode(JSONObject output) {
 		Integer ohms = 123;
 		ColorCode colorCode = this.encoder.encode(ohms);
 		Integer bandCount = colorCode.bandCount();
-		JSONObject bands = new JSONObject();
+		Map<String, String> bands = new HashMap<String, String>(); 
 
 		for (Integer i = 0; i < bandCount; i++) {
-			bands.accumulate(
-				String.format("band%d", i),
-				colorCode.getColor(i)
+			String key = String.format("band%d", i);
+			bands.put(
+				key,
+				String.format("%d", ((Enum<ExitCodes>) colorCode.getColor(i)).ordinal())
+			);
+			// TODO: In terse mode, continue afore this point
+			key = key + "str";
+			bands.put(
+				key,
+				colorCode.getColor(i).toString()
 			);
 		}
 		output.accumulate("data", bands);
+		output.accumulate("map", this.getMap()); // TODO: Not in terse mode
 		output.accumulate("exitCode", ExitCodes.SUCCESS.ordinal());
 		return output;
+	}
+
+	private Map<String, String> getMap() {
+		Map<String, String> map = new HashMap<String, String>();
+
+		for (Color color : Color.values()) {
+			map.put(
+				String.format("%d", color.ordinal()),
+				color.toString()
+			);
+		}
+
+		return map;
 	}
 
 	/**
