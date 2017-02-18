@@ -37,4 +37,16 @@ class ColorCode {
 		}
 		return result.toString();
 	}
+
+	public void setColor(int gridPos, Color color) {
+		if (gridSize > gridPos) {
+			this.colors[gridPos] = color;
+		} else {
+			throw new ArrayIndexOutOfBoundsException(gridPos);
+		}
+	}
+
+	public Integer bandCount() {
+		return new Integer(this.gridSize);
+	}
 }

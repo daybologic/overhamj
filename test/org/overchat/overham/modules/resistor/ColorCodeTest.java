@@ -31,11 +31,14 @@ public class ColorCodeTest {
 	public static void tearDownAfterClass() throws Exception {
 	}
 
+	private ColorCode sut;
+
 	/**
 	 * @throws java.lang.Exception
 	 */
 	@Before
 	public void setUp() throws Exception {
+		this.sut = new ColorCode(3);
 	}
 
 	/**
