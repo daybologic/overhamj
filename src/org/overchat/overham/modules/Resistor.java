@@ -40,6 +40,7 @@ package org.overchat.overham.modules;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 
 import net.sf.json.JSONObject;
@@ -57,9 +58,13 @@ public class Resistor extends Base implements Module {
 	@Override
 	public JSONObject call(final String name) {
 		JSONObject jsonObject = new JSONObject();
+
 		if (name.equals("encode")) {
 			return userEncode(jsonObject);
+		} else if (name.equals("decode")) {
+			return userDecode(jsonObject);
 		}
+
 		return null;
 	}
 
@@ -68,9 +73,19 @@ public class Resistor extends Base implements Module {
 		return output;
 	}
 
+	/**
+	 * The opposite of encode but not implemented yet.
+	 */
+	public JSONObject userDecode(JSONObject output) {
+		output.accumulate("error", "TODO: Whoops, you need to write the code for decode");
+		output.accumulate("exitCode", ExitCodes.UNIMPLEMENTED.ordinal());
+		return output;
+	}
+
 	@Override
 	public void init(Server server) {
 		super.init(server);
 		this.userMethodMap.put("encode", null);
+		this.userMethodMap.put("decode", null);
 	}
 }
