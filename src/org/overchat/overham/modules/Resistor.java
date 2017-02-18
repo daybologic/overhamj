@@ -42,6 +42,8 @@ import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
+import org.overchat.overham.modules.resistor.ColorCode;
+import org.overchat.overham.modules.resistor.Encoder;
 
 import net.sf.json.JSONObject;
 
@@ -49,6 +51,8 @@ import net.sf.json.JSONObject;
  * Resistor module - provides encoding/decoding of resistors.
  */
 public class Resistor extends Base implements Module {
+
+	private Encoder encoder;
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
@@ -70,6 +74,19 @@ public class Resistor extends Base implements Module {
 
 	public JSONObject userEncode(JSONObject output) {
 		output.accumulate("data", "Hello world"); // TODO
+		Integer ohms = 123;
+		ColorCode colorCode = this.encoder.encode(ohms);
+		Integer bandCount = colorCode.bandCount();
+		JSONObject bands = new JSONObject();
+
+		for (Integer i = 0; i < bandCount; i++) {
+			bands.accumulate(
+				String.format("band%d", i),
+				colorCode.getColor(i)
+			);
+		}
+		output.accumulate("data", bands);
+		output.accumulate("exitCode", ExitCodes.SUCCESS.ordinal());
 		return output;
 	}
 
@@ -85,6 +102,7 @@ public class Resistor extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
+		this.encoder = new Encoder();
 		this.userMethodMap.put("encode", null);
 		this.userMethodMap.put("decode", null);
 	}

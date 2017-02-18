@@ -10,7 +10,7 @@ import java.util.List;
  * @author duncan.palmer
  *
  */
-class ColorCode {
+public class ColorCode {
 
 	private List<Color> colors;
 
