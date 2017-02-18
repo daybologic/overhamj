@@ -3,19 +3,21 @@
  */
 package org.overchat.overham.modules.resistor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * @author duncan.palmer
  *
  */
 class ColorCode {
 
-	private int gridSize;
-	private Color[] colors;
+	private List<Color> colors;
 
 	private void initGrid(final int gridSize) {
-		this.gridSize = gridSize;
+		this.colors = new ArrayList<Color>();
 		for (int i = 0; i < gridSize; i++) {
-			this.colors[i] = Color.BLACK;
+			this.colors.add(Color.BLACK);
 		}
 	}
 
@@ -30,8 +32,8 @@ class ColorCode {
 	 */
 	public String toString() {
 		StringBuilder result = new StringBuilder();
-		for (int i = 0; i < this.gridSize; i++) {
-			String colorWord = this.colors[i].toString();
+		for (int i = 0; i < this.colors.size(); i++) {
+			String colorWord = this.colors.get(i).toString();
 			String colorChar = colorWord.substring(0, 1);
 			result.append(colorChar);
 		}
@@ -39,14 +41,14 @@ class ColorCode {
 	}
 
 	public void setColor(int gridPos, Color color) {
-		if (gridSize > gridPos) {
-			this.colors[gridPos] = color;
+		if (this.colors.size() > gridPos) {
+			this.colors.set(gridPos, color);
 		} else {
 			throw new ArrayIndexOutOfBoundsException(gridPos);
 		}
 	}
 
 	public Integer bandCount() {
-		return new Integer(this.gridSize);
+		return new Integer(this.colors.size());
 	}
 }

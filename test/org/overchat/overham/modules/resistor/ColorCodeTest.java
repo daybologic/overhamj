@@ -53,5 +53,7 @@ public class ColorCodeTest {
 		this.sut.setColor(0, Color.GOLD);
 		this.sut.setColor(1, Color.RED);
 		this.sut.setColor(2, Color.VIOLET);
+
+		assertEquals("GRV", this.sut.toString());
 	}
 }
