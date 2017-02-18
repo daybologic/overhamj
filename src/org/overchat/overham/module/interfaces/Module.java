@@ -39,7 +39,11 @@
  */
 package org.overchat.overham.module.interfaces;
 
+import java.util.List;
+
 import org.overchat.overham.Server;
+
+import net.sf.json.JSONObject;
 
 /**
  * Module interface which must be implemented by all supported modules.
@@ -51,11 +55,19 @@ public interface Module {
 	 * Allows the user to call a specifically named public method within a module,
 	 * and a JSON result is returned.
 	 */
-	public String call(final String name);
+	public JSONObject call(final String name);
+
+	/**
+	 * Returns a list of supported user commands.
+	 * This list is in addition to any mandatory calls (TODO)
+	 */
+	List<String> calls();
 
 	/**
 	 * Initialze a module.
 	 * Performed by the Loader.
 	 */
 	public void init(Server server);
+
+	public String callAndDecode(String methodName);
 }
