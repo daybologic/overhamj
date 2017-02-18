@@ -73,7 +73,6 @@ public class Resistor extends Base implements Module {
 	}
 
 	public JSONObject userEncode(JSONObject output) {
-		output.accumulate("data", "Hello world"); // TODO
 		Integer ohms = 123;
 		ColorCode colorCode = this.encoder.encode(ohms);
 		Integer bandCount = colorCode.bandCount();
