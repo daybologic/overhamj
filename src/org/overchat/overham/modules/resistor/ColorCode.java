@@ -40,7 +40,7 @@ public class ColorCode {
 		return result.toString();
 	}
 
-	public void setColor(int gridPos, Color color) {
+	public void setColor(final int gridPos, final Color color) {
 		if (this.colors.size() > gridPos) {
 			this.colors.set(gridPos, color);
 		} else {
@@ -61,13 +61,13 @@ public class ColorCode {
 	}
 
 	@Override
-	public boolean equals(Object other) {
+	public boolean equals(final Object other) {
 		if (other == this) return true;
 		if (!(other instanceof ColorCode)) {
 			return false;
 		}
 
-		ColorCode that = (ColorCode) other;
+		final ColorCode that = (ColorCode) other;
 		return that.colors.equals(this.colors);
 	}
 

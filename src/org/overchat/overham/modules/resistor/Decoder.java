@@ -13,14 +13,12 @@ package org.overchat.overham.modules.resistor;
  * The value returned should be considered decimal (floating point).
  */
 public class Decoder {
-	public Float valueFromCode(final ColorCode code) {
+	public Float valueFromCode(final ColorCode code) throws IllegalResistorException {
 //	my ($objTypeExpect, $objTypeActual);
 		Float ohmValue = new Float(0);
-		//my $bandCount = 0; # How many colored bands on the resistor body
 		Integer multiplierPos = new Integer(0); // Position of the multiplier band (relative to zero)
 
-		//Ham::Resistor::ColorCode::validate($self, $code);
-		int bandCount = code.bandCount();
+		int bandCount = code.bandCount(); // How many colored bands on the resistor body
 		//$self->logger->trace('Trying to determine value from code ' . $code->toString);
 
 		if (3 == bandCount) { // 4 band resistor
@@ -28,72 +26,74 @@ public class Decoder {
 		} else if (4 == bandCount) { // 5 band resistor
 			multiplierPos = 3;
 		} else {
-			//$self->die('4 or 5 band resistors supported, with no tolerance band, but got ' . $bandCount);
+			throw new IllegalResistorException(
+				"4 or 5 band resistors supported, with no tolerance band, but got " + bandCount
+			);
 		}
 
 		for (int pos = 0; pos < bandCount; pos++) {
-//			my $color = $code->colors->[$pos];
-//			if (defined($color)) {
+			Color color = code.getColor(pos);
+			if (color != null) {
 //				$self->logger->trace('the color is ' . $color->toString);
-//			} else {
+			} else {
 //				$self->logger->warn('skipped undef color at pos ' . $pos);
-//				next;
-//			}
+				continue;
+			}
 
-//			if (0 == $pos) { # First band
-//				if (4 == $bandCount) {
-//					$ohmValue = $color->value * 100
-//				} elsif (3 == $bandCount) {
-//					$ohmValue = $color->value * 10;
-//				}
-//			}
+			if (0 == pos) { // First band
+				if (4 == bandCount) {
+					ohmValue = (float) (color.ordinal() * 100);
+				} else if (3 == bandCount) {
+					ohmValue = (float) (color.ordinal() * 10);
+				}
+			}
 
-//			if (1 == $pos) { # Second band
-//				if (4 == $bandCount) {
-//					$ohmValue += (10 * $color->value);
-//				} elsif (3 == $bandCount) {
-//					$ohmValue += $color->value
-//				}
-//			}
+			if (1 == pos) { // Second band
+				if (4 == bandCount) {
+					ohmValue += (10 * color.ordinal());
+				} else if (3 == bandCount) {
+					ohmValue += color.ordinal();
+				}
+			}
 
-//			if (2 == $pos) { # Third band
-//				if (3 == $bandCount) { # Four bands?
-//					if ($color->value >= $Ham::Resistor::Color::SILVER) {
-//						if ($Ham::Resistor::Color::GOLD == $color->value) {
-//							$ohmValue /= 10;
+			if (2 == pos) { // Third band
+				if (3 == bandCount) { // Four bands?
+					if (color.ordinal() >= Color.SILVER.ordinal()) {
+						if (Color.GOLD == color) {
+							ohmValue /= 10;
 //							$self->logger->debug('Divided by ten for GOLD');
-//						} else {
-//							$ohmValue /= 100;
+						} else {
+							ohmValue /= 100;
 //							$self->logger->debug('Divided by one-hundred for SILVER');
-//						}
-//					} else {
-//						for (my $i = 0; $i < $color->value; $i++) {
-//							$ohmValue .= '0';
-//						}
-//					}
-//				} elsif (4 == $bandCount) { # Five bands?
-//					$ohmValue += $color->value
-//				}
-//			}
+						}
+					} else {
+						for (int i = 0; i < color.ordinal(); i++) {
+							ohmValue *= 10;
+						}
+					}
+				} else if (4 == bandCount) { // Five bands?
+					ohmValue += color.ordinal();
+				}
+			}
 
-//			if (3 == $pos) { # Forth band
-//				if ($Ham::Resistor::Color::SILVER == $color->value) {
-//					if ($Ham::Resistor::Color::GOLD == $color->value) {
-//						$ohmValue /= 10;
+			if (3 == pos) { // Forth band
+				if (Color.SILVER == color) {
+					if (Color.GOLD == color) {
+						ohmValue /= 10;
 //						warn 'Divided by ten for GOLD';
-//					} else {
-//						$ohmValue /= 100;
+					} else {
+						ohmValue /= 100;
 //						warn 'Divided by one-hundred for SILVER';
-//					}
-//				} else {
-//					for (my $i = 0; $i < $color->value; $i++) {
-//						$ohmValue .= '0';
-//					}
-//				}
+					}
+				} else {
+					for (int i = 0; i < color.ordinal(); i++) {
+						ohmValue *= 10;
+					}
+				}
 			}
 
 //			$self->logger->debug('value modified to ' . $ohmValue . ' for color value ' . $color->value . ' pos ' . $pos . ' with bandCount ' . $bandCount);
-//		}
+		}
 
 		return ohmValue;
 	}
