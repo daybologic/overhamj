@@ -1,7 +1,5 @@
 package org.overchat.overham.modules.resistor;
 
-import java.lang.Math;
-
 /**
  * Encoding of resistor color codes.
  * This class is used to convert a resistance value in
@@ -34,20 +32,20 @@ public class Encoder {
 	 * to documentation for that object.
 	 */
 	public ColorCode codeFromValue(Float ohms) {
-		Boolean rounded = false;
-		Color mult;
+		//Boolean rounded = false;
+		Color mult = Color.BLACK;
 		ColorCode colorCode = new ColorCode(3);
 		String digits = new String();
 
 		if (ohms > 0) {
-			int limitBreach = 0;
+			//int limitBreach = 0;
 
 			if (ohms < MIN_VALUE) {
 				ohms = MIN_VALUE;
-				limitBreach++;
+				//limitBreach++;
 			} else if (ohms > MAX_VALUE) {
 				ohms = MIN_VALUE;
-				limitBreach++;
+				//limitBreach++;
 			}
 
 			//$self->logger->warning('Resistance limited to %.2f Ohms', $ohms) if ($limitBreach);
@@ -61,7 +59,7 @@ public class Encoder {
 
 			if (ohms < 100 && java.lang.Math.round(ohms.floatValue()) != ohms) {
 				ohms = (float)java.lang.Math.round(ohms.floatValue());
-				rounded = true;
+				//rounded = true;
 			}
 		}
 
@@ -78,18 +76,18 @@ public class Encoder {
 
 		digits = ohms.toString();
 
-		String digit0Str = digits.substring(0, 0);
+		String digit0Str = digits.substring(0, 1);
 		int digit0int = Integer.parseInt(digit0Str);
-		colorCode->setColor(0, Color.values()[ digit0int ]);
+		colorCode.setColor(0, Color.values()[ digit0int ]);
 
-		String digit1Str = digits.substring(1, 1);
+		String digit1Str = digits.substring(1, 2);
 		int digit1Int = Color.BLACK.ordinal();
 		if (digit1Str != null) {
-			digit1int = Integer.parseInt(digit1Str);
+			digit1Int = Integer.parseInt(digit1Str);
 		}
-		colorCode->setColor(1, Color.values()[digit1Int]);
+		colorCode.setColor(1, Color.values()[ digit1Int ]);
 
-		colorCode->setColor(2, mult);
+		colorCode.setColor(2, mult);
 
 		return colorCode;
 	}
