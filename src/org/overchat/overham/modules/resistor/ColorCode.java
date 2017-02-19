@@ -52,7 +52,7 @@ public class ColorCode {
 		return new Integer(this.colors.size());
 	}
 
-	public Object getColor(int gridPos) {
+	public Color getColor(final int gridPos) {
 		if (this.colors.size() > gridPos) {
 			return this.colors.get(gridPos);
 		} else {

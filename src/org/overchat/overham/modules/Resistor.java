@@ -76,7 +76,6 @@ public class Resistor extends Base implements Module {
 		return null;
 	}
 
-	@SuppressWarnings("unchecked")
 	public JSONObject userEncode(JSONObject output) {
 		Float ohms = new Float(123);
 		ColorCode colorCode = this.encoder.codeFromValue(ohms);
@@ -87,7 +86,7 @@ public class Resistor extends Base implements Module {
 			String key = String.format("band%d", i);
 			bands.put(
 				key,
-				String.format("%d", ((Enum<ExitCodes>) colorCode.getColor(i)).ordinal())
+				String.format("%d", colorCode.getColor(i).ordinal())
 			);
 			// TODO: In terse mode, continue afore this point
 			key = key + "str";
