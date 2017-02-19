@@ -59,4 +59,20 @@ public class ColorCode {
 			throw new ArrayIndexOutOfBoundsException(gridPos);
 		}
 	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (other == this) return true;
+		if (!(other instanceof ColorCode)) {
+			return false;
+		}
+
+		ColorCode that = (ColorCode) other;
+		return that.colors.equals(this.colors);
+	}
+
+	@Override
+	public int hashCode() {
+		return this.colors.hashCode();
+	}
 }
