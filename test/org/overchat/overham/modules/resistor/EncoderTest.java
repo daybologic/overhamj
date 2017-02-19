@@ -25,14 +25,65 @@ public class EncoderTest {
 
 	@Test
 	public void test() {
-		//fail("Not yet implemented");
-		Float ohms = new Float(850); // GREY GREEN BROWN
+		Float ohms = new Float(850);
 		ColorCode actual = this.sut.codeFromValue(ohms);
 		ColorCode expect = new ColorCode(3);
 
 		expect.setColor(0, Color.GREY);
 		expect.setColor(1, Color.GREEN);
 		expect.setColor(2, Color.BROWN);
+
+		assertEquals(expect, actual);
+	}
+	
+	@Test
+	public void test2() {
+		Float ohms = new Float(44);
+		ColorCode actual = this.sut.codeFromValue(ohms);
+		ColorCode expect = new ColorCode(3);
+
+		expect.setColor(0, Color.YELLOW);
+		expect.setColor(1, Color.YELLOW);
+		expect.setColor(2, Color.BLACK);
+
+		assertEquals(expect, actual);
+	}
+
+	@Test
+	public void test3() {
+		Float ohms = new Float(92000);
+		ColorCode actual = this.sut.codeFromValue(ohms);
+		ColorCode expect = new ColorCode(3);
+
+		expect.setColor(0, Color.WHITE);
+		expect.setColor(1, Color.RED);
+		expect.setColor(2, Color.ORANGE);
+
+		assertEquals(expect, actual);
+	}
+
+	@Test
+	public void test4() {
+		Float ohms = new Float(10000000);
+		ColorCode actual = this.sut.codeFromValue(ohms);
+		ColorCode expect = new ColorCode(3);
+
+		expect.setColor(0, Color.BROWN);
+		expect.setColor(1, Color.BLACK);
+		expect.setColor(2, Color.BLUE);
+
+		assertEquals(expect, actual);
+	}
+
+	@Test
+	public void test5() {
+		Float ohms = new Float(7400000);
+		ColorCode actual = this.sut.codeFromValue(ohms);
+		ColorCode expect = new ColorCode(3);
+
+		expect.setColor(0, Color.VIOLET);
+		expect.setColor(1, Color.YELLOW);
+		expect.setColor(2, Color.GREEN);
 
 		assertEquals(expect, actual);
 	}
