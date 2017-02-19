@@ -78,8 +78,8 @@ public class Resistor extends Base implements Module {
 
 	@SuppressWarnings("unchecked")
 	public JSONObject userEncode(JSONObject output) {
-		Integer ohms = 123;
-		ColorCode colorCode = this.encoder.encode(ohms);
+		Float ohms = new Float(123);
+		ColorCode colorCode = this.encoder.codeFromValue(ohms);
 		Integer bandCount = colorCode.bandCount();
 		Map<String, String> bands = new HashMap<String, String>(); 
 
