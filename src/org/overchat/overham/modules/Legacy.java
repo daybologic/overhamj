@@ -38,18 +38,26 @@
  */
 package org.overchat.overham.modules;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.net.URL;
+import java.nio.charset.Charset;
+
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.interfaces.Module;
 
+import net.sf.json.JSONException;
 import net.sf.json.JSONObject;
 
 /**
- * Dummy module - provides no useful services.
- * This is the Dummy module class implementing a basic Module interface,
- * but providing no useful services.
+ * Legacy module - Interface to the old Perl services.
+ * Not direct user services, might be better off under the module package, rather than modules.
  */
-public class Dummy extends Base implements Module {
+public class Legacy extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
@@ -59,20 +67,44 @@ public class Dummy extends Base implements Module {
 	@Override
 	public JSONObject call(final String name) {
 		JSONObject jsonObject = new JSONObject();
-		if (name.equals("noop")) {
-			return userNoop(jsonObject);
+		final String module = "callsign"; // TODO
+		final String method = "info"; // TODO
+		final String value = "M6KVM"; // TODO
+		if (name.equals("passthru")) {
+			return userPassthru(jsonObject, module, method, value);
 		}
 		return null;
 	}
 
-	public JSONObject userNoop(JSONObject output) {
-		output.accumulate("data", "Hello world");
+	public JSONObject userPassthru(JSONObject output) {
+		readJsonFromUrl("http://hood.daybologic.co.uk");
 		return output;
 	}
 
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("noop", null);
+		this.userMethodMap.put("passthru", null);
+	}
+	
+	private static String readAll(Reader rd) throws IOException {
+		StringBuilder sb = new StringBuilder();
+		int cp;
+		while ((cp = rd.read()) != -1) {
+			sb.append((char) cp);
+		}
+		return sb.toString();
+	}
+
+	private static JSONObject readJsonFromUrl(String url) throws IOException, JSONException {
+		InputStream is = new URL(url).openStream();
+		try {
+			BufferedReader rd = new BufferedReader(new InputStreamReader(is, Charset.forName("UTF-8")));
+			String jsonText = readAll(rd);
+			JSONObject json = new JSONObject(jsonText);
+			return json;
+		} finally {
+			is.close();
+		}
 	}
 }
