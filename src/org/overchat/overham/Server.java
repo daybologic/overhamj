@@ -41,6 +41,10 @@ import org.apache.commons.io.FilenameUtils;
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
 
+import spark.Request;
+import spark.Response;
+import spark.Route;
+
 /**
  * @author duncan.palmer
  *
@@ -116,17 +120,22 @@ public class Server {
 	}
 
 	public void init() {
-		//get("/system/uptime", (req, res) -> moduleLookup("System").call("uptime")); // This should not be here
-		//get("/dummy/test", (req, res) -> moduleLookup("Dummy").call("test")); // This should not be here
-		//get("/system/modules", (req, res) -> moduleLookup("System").call("modules")); // This should not be here
 		List<String> modules = this.modules();
 		for (String moduleName : modules) { // First letter is uppercase
 			Module module = this.moduleLookup(moduleName);
 			if (module == null) continue;
 			List<String> methods = module.calls();
 			for (String methodName : methods) {
-				get(String.format("/%s/%s", moduleName.toLowerCase(), methodName), (req, res)
-				    -> moduleLookup(moduleName).callAndDecode(methodName));
+				get(
+					String.format("/%s/%s", moduleName.toLowerCase(), methodName),
+					"application/json",
+					new Route() {
+						@Override
+						public Object handle(Request request, Response response) {
+							return moduleLookup(moduleName).callAndDecode(methodName);
+						}
+					}
+				);
 			}
 		}
 	}
