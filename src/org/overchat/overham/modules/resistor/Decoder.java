@@ -33,25 +33,20 @@
 package org.overchat.overham.modules.resistor;
 
 /**
- * Returns a value of resistance in Ohms, given a C<Ham::Resistor::ColorCode> object.
+ * Returns a value of resistance in Ohms, given a ColorCode object.
  *
  * The figure is not rounded in any way because this is similar in every way to a human
  * interpretation of the meaning of the bands.
  *
- * C<Ham::Resistor::ColorCode::validate> is called on the supplied object, so you must
- * be prepared to handle an exception, should it be likely that the resistor bands are
- * not legal.
-
  * The value returned should be considered decimal (floating point).
  */
 public class Decoder {
 	public Float valueFromCode(final ColorCode code) throws IllegalResistorException {
-//	my ($objTypeExpect, $objTypeActual);
 		Float ohmValue = new Float(0);
 		Integer multiplierPos = new Integer(0); // Position of the multiplier band (relative to zero)
 
 		int bandCount = code.bandCount(); // How many colored bands on the resistor body
-		//$self->logger->trace('Trying to determine value from code ' . $code->toString);
+		//$self->logger->trace('Trying to determine value from code ' . $code->toString); // TODO logger
 
 		if (3 == bandCount) { // 4 band resistor
 			multiplierPos = 2;
@@ -66,9 +61,9 @@ public class Decoder {
 		for (int pos = 0; pos < bandCount; pos++) {
 			Color color = code.getColor(pos);
 			if (color != null) {
-//				$self->logger->trace('the color is ' . $color->toString);
+//				$self->logger->trace('the color is ' . $color->toString); // TODO
 			} else {
-//				$self->logger->warn('skipped undef color at pos ' . $pos);
+//				$self->logger->warn('skipped undef color at pos ' . $pos); // TODO
 				continue;
 			}
 
@@ -93,10 +88,10 @@ public class Decoder {
 					if (color.ordinal() >= Color.SILVER.ordinal()) {
 						if (Color.GOLD == color) {
 							ohmValue /= 10;
-//							$self->logger->debug('Divided by ten for GOLD');
+//							$self->logger->debug('Divided by ten for GOLD'); // TODO
 						} else {
 							ohmValue /= 100;
-//							$self->logger->debug('Divided by one-hundred for SILVER');
+//							$self->logger->debug('Divided by one-hundred for SILVER'); // TODO
 						}
 					} else {
 						for (int i = 0; i < color.ordinal(); i++) {
@@ -112,10 +107,10 @@ public class Decoder {
 				if (Color.SILVER == color) {
 					if (Color.GOLD == color) {
 						ohmValue /= 10;
-//						warn 'Divided by ten for GOLD';
+//						warn 'Divided by ten for GOLD'; // TODO
 					} else {
 						ohmValue /= 100;
-//						warn 'Divided by one-hundred for SILVER';
+//						warn 'Divided by one-hundred for SILVER'; // TODO
 					}
 				} else {
 					for (int i = 0; i < color.ordinal(); i++) {
@@ -124,7 +119,7 @@ public class Decoder {
 				}
 			}
 
-//			$self->logger->debug('value modified to ' . $ohmValue . ' for color value ' . $color->value . ' pos ' . $pos . ' with bandCount ' . $bandCount);
+//			$self->logger->debug('value modified to ' . $ohmValue . ' for color value ' . $color->value . ' pos ' . $pos . ' with bandCount ' . $bandCount); // TODO
 		}
 
 		return ohmValue;

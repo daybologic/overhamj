@@ -36,7 +36,7 @@ package org.overchat.overham.modules.resistor;
  * Encoding of resistor color codes.
  * This class is used to convert a resistance value in
  * Ohms to a three or four color-banded resistor.
- * 
+ *
  * CAVEATS
  * Tolerance bands are not supported.
  * PPM bands are not supported
@@ -64,7 +64,6 @@ public class Encoder {
 	 * to documentation for that object.
 	 */
 	public ColorCode codeFromValue(Float ohms) {
-		//Boolean rounded = false;
 		Color mult = Color.BLACK;
 		ColorCode colorCode = new ColorCode(3);
 		String digits = new String();
@@ -80,9 +79,9 @@ public class Encoder {
 				//limitBreach++;
 			}
 
-			//$self->logger->warning('Resistance limited to %.2f Ohms', $ohms) if ($limitBreach);
+			//$self->logger->warning('Resistance limited to %.2f Ohms', $ohms) if ($limitBreach); // TODO
 		} else {
-			//$self->logger->warning('A zero value resistor is not a resistor, and the returned code is not legal');
+			//$self->logger->warning('A zero value resistor is not a resistor, and the returned code is not legal'); // TODO
 		}
 
 		while (ohms >= 100) {
@@ -91,7 +90,6 @@ public class Encoder {
 
 			if (ohms < 100 && java.lang.Math.round(ohms.floatValue()) != ohms) {
 				ohms = (float)java.lang.Math.round(ohms.floatValue());
-				//rounded = true;
 			}
 		}
 
