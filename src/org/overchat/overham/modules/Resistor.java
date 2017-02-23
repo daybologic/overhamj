@@ -64,12 +64,12 @@ public class Resistor extends Base implements Module {
 	 * @param name
 	 */
 	@Override
-	public JSONObject call(final String name) {
+	public JSONObject call(String methodName, Map<String, String> methodParams) {
 		JSONObject jsonObject = new JSONObject();
 
-		if (name.equals("encode")) {
+		if (methodName.equals("encode")) {
 			return userEncode(jsonObject);
-		} else if (name.equals("decode")) {
+		} else if (methodName.equals("decode")) {
 			return userDecode(jsonObject);
 		}
 

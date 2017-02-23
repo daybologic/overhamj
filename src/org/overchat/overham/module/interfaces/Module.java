@@ -40,6 +40,7 @@
 package org.overchat.overham.module.interfaces;
 
 import java.util.List;
+import java.util.Map;
 
 import org.overchat.overham.Server;
 
@@ -55,7 +56,7 @@ public interface Module {
 	 * Allows the user to call a specifically named public method within a module,
 	 * and a JSON result is returned.
 	 */
-	public JSONObject call(final String name);
+	public JSONObject call(String methodName, Map<String, String> requestParams);
 
 	/**
 	 * Returns a list of supported user commands.
@@ -69,5 +70,5 @@ public interface Module {
 	 */
 	public void init(Server server);
 
-	public String callAndDecode(String methodName);
+	public String callAndDecode(String methodName, Map<String, String> requestParams);
 }
