@@ -34,7 +34,11 @@ package org.overchat.overham;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import static spark.Spark.*;
 
 import org.apache.commons.io.FilenameUtils;
@@ -126,13 +130,21 @@ public class Server {
 			if (module == null) continue;
 			List<String> methods = module.calls();
 			for (String methodName : methods) {
+				String routePath = String.format("/%s/%s", moduleName.toLowerCase(), methodName);
+				java.lang.System.out.println("Created route path: " + routePath);
 				get(
-					String.format("/%s/%s", moduleName.toLowerCase(), methodName),
+					routePath,
 					"application/json",
 					new Route() {
 						@Override
 						public Object handle(Request request, Response response) {
-							return moduleLookup(moduleName).callAndDecode(methodName);
+							Map<String, String> requestParams = new HashMap<String, String>();
+							Set<String> argNames = request.queryParams();
+							for (String argName : argNames) {
+								requestParams.put(argName, request.queryParams(argName));
+							}
+							//
+							return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
 						}
 					}
 				);

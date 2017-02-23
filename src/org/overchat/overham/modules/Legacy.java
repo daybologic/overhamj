@@ -45,6 +45,8 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.net.URL;
 import java.nio.charset.Charset;
+import java.util.Iterator;
+import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
@@ -66,21 +68,59 @@ public class Legacy extends Base implements Module {
 	 * @param name
 	 */
 	@Override
-	public JSONObject call(final String name) {
+	public JSONObject call(String methodName, Map<String, String> requestParams) {
 		JSONObject jsonObject = new JSONObject();
-		final String module = "callsign"; // TODO
-		final String method = "info"; // TODO
-		final String value = "M6KVM"; // TODO
-		if (name.equals("passthru")) {
+
+		if (methodName.equals("passthru")) {
 			//return userPassthru(jsonObject, module, method, value);
-			return userPassthru(jsonObject);
+			return userPassthru(jsonObject, requestParams);
 		}
+
 		return null;
 	}
 
-	public JSONObject userPassthru(JSONObject output) {
+	public JSONObject userPassthru(JSONObject output, Map<String, String> requestParams) {
+		java.lang.System.out.println("Entering userPassthru");
+		String moduleName = "system";
+		String methodName = "uptime";
+
+		String gotten = requestParams.get("module");
+		if (gotten != null) {
+			moduleName = gotten; // Overridden
+			requestParams.remove("module");
+		}
+
+		gotten = requestParams.get("method");
+		if (gotten != null) {
+			methodName = gotten; // Overridden
+			requestParams.remove("method");
+		}
+
+		StringBuilder url = new StringBuilder(String.format(
+			"http://hood.daybologic.co.uk/v1/%s/%s",
+			moduleName,
+			methodName
+		));
+
+		Boolean first = true;
+		Iterator<Map.Entry<String, String>> entries = requestParams.entrySet().iterator();
+		while (entries.hasNext()) {
+			Map.Entry<String, String> entry = entries.next();
+			java.lang.System.out.println(String.format(
+				"Got request pair %s=%s",
+				entry.getKey(), entry.getValue()
+			));
+			String sep = "&";
+			if (first) {
+				first = false;
+				sep = "?";
+			}
+			url.append(sep + entry.getKey() + "=" + entry.getValue());
+		}
+
+		java.lang.System.out.println("Attempting to access " + url);
 		try {
-			output = readJsonFromUrl("http://hood.daybologic.co.uk/v1/system/uptime");
+			output = readJsonFromUrl(url.toString());
 		} catch (IOException|JSONException e) {
 			// TODO logger
 			java.lang.System.out.println(e);
