@@ -50,6 +50,7 @@ import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.interfaces.Module;
 
+import net.sf.json.JSONArray;
 import net.sf.json.JSONException;
 import net.sf.json.JSONObject;
 
@@ -71,13 +72,19 @@ public class Legacy extends Base implements Module {
 		final String method = "info"; // TODO
 		final String value = "M6KVM"; // TODO
 		if (name.equals("passthru")) {
-			return userPassthru(jsonObject, module, method, value);
+			//return userPassthru(jsonObject, module, method, value);
+			return userPassthru(jsonObject);
 		}
 		return null;
 	}
 
 	public JSONObject userPassthru(JSONObject output) {
-		readJsonFromUrl("http://hood.daybologic.co.uk");
+		try {
+			output = readJsonFromUrl("http://hood.daybologic.co.uk/v1/system/uptime");
+		} catch (IOException|JSONException e) {
+			// TODO logger
+			java.lang.System.out.println(e);
+		}
 		return output;
 	}
 
@@ -98,10 +105,15 @@ public class Legacy extends Base implements Module {
 
 	private static JSONObject readJsonFromUrl(String url) throws IOException, JSONException {
 		InputStream is = new URL(url).openStream();
+		JSONObject json = null;
 		try {
 			BufferedReader rd = new BufferedReader(new InputStreamReader(is, Charset.forName("UTF-8")));
-			String jsonText = readAll(rd);
-			JSONObject json = new JSONObject(jsonText);
+			String jsonText = "[" + readAll(rd) + "]";
+			JSONArray hostArray = JSONArray.fromObject(jsonText);
+
+			for(int i = 0; i < hostArray.size(); i++) {
+				json = hostArray.getJSONObject(i);
+			}
 			return json;
 		} finally {
 			is.close();
