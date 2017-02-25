@@ -51,7 +51,7 @@ import net.sf.json.JSONObject;
  * This is the Dummy module class implementing a basic Module interface,
  * but providing no useful services.
  */
-public class Dummy extends Base implements Module {
+public class Callsign extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
@@ -61,20 +61,30 @@ public class Dummy extends Base implements Module {
 	@Override
 	public JSONObject call(String methodName, Map<String, String> methodParams) {
 		JSONObject jsonObject = new JSONObject();
-		if (methodName.equals("noop")) {
-			return userNoop(jsonObject);
+		if (methodName.equals("info")) {
+			return userInfo(jsonObject, methodParams);
+		} else if (methodName.equals("validate")) {
+			return userValidate(jsonObject, methodParams);
 		}
 		return null;
 	}
 
-	public JSONObject userNoop(JSONObject output) {
-		output.accumulate("data", "Hello world");
-		return output;
+	public JSONObject userInfo(JSONObject output, Map<String, String> methodParams) {
+		methodParams.put("module", "callsign");
+		methodParams.put("method", "info");
+		return this.owner.moduleLookup("Legacy").call("passthru", methodParams);
+	}
+
+	public JSONObject userValidate(JSONObject output, Map<String, String> methodParams) {
+		methodParams.put("module", "callsign");
+		methodParams.put("method", "validate");
+		return this.owner.moduleLookup("Legacy").call("passthru", methodParams);
 	}
 
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("noop", null);
+		this.userMethodMap.put("info", null);
+		this.userMethodMap.put("validate", null);
 	}
 }
