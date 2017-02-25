@@ -30,5 +30,11 @@
 			<artifactId>commons-io</artifactId>
 			<version>2.5</version>
 		</dependency>
+		<!-- https://mvnrepository.com/artifact/net.sf.debian-maven/debian-maven-plugin -->
+		<dependency>
+			<groupId>net.sf.debian-maven</groupId>
+			<artifactId>debian-maven-plugin</artifactId>
+			<version>1.0.5</version>
+		</dependency>
 	</dependencies>
 </project>
