@@ -47,16 +47,15 @@ import org.overchat.overham.module.interfaces.Module;
 import net.sf.json.JSONObject;
 
 /**
- * Dummy module - provides no useful services.
- * This is the Dummy module class implementing a basic Module interface,
- * but providing no useful services.
+ * Callsign module - Using the Legacy module, implements worldwide callsign validation.
  */
 public class Callsign extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
 	 * user requested to call.  A JSON structure is returned.
-	 * @param name
+	 * @param methodName
+	 * @param methodParams
 	 */
 	@Override
 	public JSONObject call(String methodName, Map<String, String> methodParams) {
@@ -69,18 +68,36 @@ public class Callsign extends Base implements Module {
 		return null;
 	}
 
+	/**
+	 * Call the info function and return information about a callsign.
+	 * Returns a JSON structure.
+	 * @param output
+	 * @param methodParams
+	 */
 	public JSONObject userInfo(JSONObject output, Map<String, String> methodParams) {
 		methodParams.put("module", "callsign");
 		methodParams.put("method", "info");
 		return this.owner.moduleLookup("Legacy").call("passthru", methodParams);
 	}
 
+	/**
+	 * Call the validate function and return information about a callsign.
+	 * Returns a JSON structure.
+	 * @param output
+	 * @param methodParams
+	 */
 	public JSONObject userValidate(JSONObject output, Map<String, String> methodParams) {
 		methodParams.put("module", "callsign");
 		methodParams.put("method", "validate");
 		return this.owner.moduleLookup("Legacy").call("passthru", methodParams);
 	}
 
+	/**
+	 * Initialize the module (called by Server after loading).
+	 * Should not be called subsequently.
+	 * Automagically sets the owner field
+	 * @param server
+	 */
 	@Override
 	public void init(Server server) {
 		super.init(server);
