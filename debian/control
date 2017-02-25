@@ -1,0 +1,18 @@
+Source: overhamj
+Section: net
+Priority: extra
+Maintainer: Duncan Ross Palmer <palmer@overchat.org>
+Build-Depends: debhelper (>= 9),
+ java8-jdk,
+ maven,
+Standards-Version: 3.7.3
+Homepage: https://www.facebook.com/groups/overham/
+
+Package: overhamj
+Architecture: all
+Depends: ${shlibs:Depends},
+ ${misc:Depends},
+ java8-runtime,
+ binfmt-support,
+Description: TODO.
+ FIXME
