@@ -4,4 +4,5 @@ export DH_VERBOSE=1
 export JAVA_HOME=/usr/lib/jvm/default-java
 
 %:
-	dh $@ --with javahelper
+	#dh $@ --with javahelper
+	mvn clean install
