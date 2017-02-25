@@ -4,7 +4,7 @@
 	<groupId>org.overchat.overham</groupId>
 	<artifactId>overhamj</artifactId>
 	<packaging>jar</packaging>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.1.0-SNAPSHOT</version>
 	<name>overhamj</name>
 	<url>http://maven.apache.org</url>
 	<dependencies>
@@ -37,4 +37,31 @@
 			<version>1.0.5</version>
 		</dependency>
 	</dependencies>
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>com.ogr.overchat</groupId>
+				<artifactId>debian-maven-plugin</artifactId>
+				<version>0.1.0-SNAPSHOT</version>
+				<configuration>
+					<options>
+						<version>0.1.0</version>
+						<maintainer>${env.DEBFULLNAME} &lt;${env.DEBEMAIL}&gt;</maintainer>
+						<homepage>https://www.facebook.com/groups/overham/</homepage>
+						<description>Amateur Radio Library</description>
+						<installDir>/usr/bin/overham</installDir>
+						<targetDir>build</targetDir>
+						<files>*.jar ../config/setup.ini </files>
+						<architecture>mips</architecture>
+					</options>
+					<dependencyOverrides>
+						<dependencyOverride>
+							<name>org.hibernate.hibernate.*</name>
+							<value>hibernate_1.99-1.1</value>
+						</dependencyOverride>
+					</dependencyOverrides>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
 </project>
