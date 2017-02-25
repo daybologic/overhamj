@@ -5,6 +5,7 @@ Maintainer: Duncan Ross Palmer <palmer@overchat.org>
 Build-Depends: debhelper (>= 9),
  java8-jdk,
  maven,
+ javahelper,
 Standards-Version: 3.7.3
 Homepage: https://www.facebook.com/groups/overham/
 
