@@ -74,7 +74,7 @@
 						<installDir>/usr/bin/overham</installDir>
 						<targetDir>build</targetDir>
 						<files>*.jar ../config/setup.ini </files>
-						<architecture>mips</architecture>
+						<architecture>amd64</architecture>
 					</options>
 					<dependencyOverrides>
 						<dependencyOverride>
