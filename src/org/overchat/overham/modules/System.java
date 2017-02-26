@@ -34,6 +34,8 @@ package org.overchat.overham.modules;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import net.sf.json.*;
 
 import org.overchat.overham.Server;
@@ -79,11 +81,11 @@ public class System extends Base implements Module {
 	}
 
 	@Override
-	public JSONObject call(final String name) {
+	public JSONObject call(String methodName, Map<String, String> requestParams) {
 		JSONObject jsonObject = new JSONObject();
-		if (name.equals("uptime")) {
+		if (methodName.equals("uptime")) {
 			return this.userUptime(jsonObject);
-		} else if (name.equals("modules")) {
+		} else if (methodName.equals("modules")) {
 			return this.userModules(jsonObject);
 		} else {
 			return this.noSuchCall(jsonObject);

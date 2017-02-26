@@ -64,20 +64,25 @@ public class Resistor extends Base implements Module {
 	 * @param name
 	 */
 	@Override
-	public JSONObject call(final String name) {
+	public JSONObject call(String methodName, Map<String, String> methodParams) {
 		JSONObject jsonObject = new JSONObject();
 
-		if (name.equals("encode")) {
-			return userEncode(jsonObject);
-		} else if (name.equals("decode")) {
-			return userDecode(jsonObject);
+		if (methodName.equals("encode")) {
+			return userEncode(jsonObject, methodParams);
+		} else if (methodName.equals("decode")) {
+			return userDecode(jsonObject, methodParams);
 		}
 
 		return null;
 	}
 
-	public JSONObject userEncode(JSONObject output) {
-		Float ohms = new Float(123);
+	public JSONObject userEncode(JSONObject output, Map<String, String> methodParams) {
+		Float ohms = (float) 0;
+		String ohmsStr = methodParams.get("ohms");
+		if (ohmsStr != null) {
+			ohms = Float.parseFloat(ohmsStr);
+		}
+
 		ColorCode colorCode = this.encoder.codeFromValue(ohms);
 		Integer bandCount = colorCode.bandCount();
 		Map<String, String> bands = new HashMap<String, String>(); 
@@ -117,7 +122,7 @@ public class Resistor extends Base implements Module {
 	/**
 	 * The opposite of encode but not implemented yet.
 	 */
-	public JSONObject userDecode(JSONObject output) {
+	public JSONObject userDecode(JSONObject output, Map<String, String> methodParams) {
 		output.accumulate("error", "TODO: Whoops, you need to write the code for decode");
 		output.accumulate("exitCode", ExitCodes.UNIMPLEMENTED.ordinal());
 		return output;
