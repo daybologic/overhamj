@@ -5,4 +5,4 @@ export JAVA_HOME=$(readlink -f /usr/bin/javac | sed "s:/bin/javac::")
 
 %:
 	#dh $@ --with javahelper
-	mvn clean install
+	mvn clean install -Dmaven.repo.local=/tmp/.m2
