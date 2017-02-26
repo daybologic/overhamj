@@ -90,11 +90,15 @@ public abstract class Base {
 	 	return output;
 	 }
 
-	public String callAndDecode(final String methodName) {
-		JSONObject result = this.call(methodName);
+	public String callAndDecode(String methodName, Map<String, String> requestParams) {
+		JSONObject result = this.call(methodName, requestParams);
 
 		if (result == null) {
 			result = new JSONObject();
+			java.lang.System.out.println(String.format(
+				"Whoops hit call returning NULL with methodName %s",
+				methodName
+			));
 			result.accumulate("error", "Null result");
 		}
 
@@ -104,7 +108,8 @@ public abstract class Base {
 	/**
 	 * This basic call should be overridden in subclasses
 	 */
-	public JSONObject call(final String methodName) {
+	public JSONObject call(final String methodName, Map<String, String> requestParams) {
+		java.lang.System.out.println("Whoops hit Base call()");
 		return null;
 	}
 }
