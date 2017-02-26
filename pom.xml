@@ -41,6 +41,13 @@
 		<sourceDirectory>src</sourceDirectory>
 		<plugins>
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+				<source>1.8</source>
+				</configuration>
+				</plugin>
+			<plugin>
 				<groupId>com.ogr.overchat</groupId>
 				<artifactId>debian-maven-plugin</artifactId>
 				<version>0.1.0-SNAPSHOT</version>
