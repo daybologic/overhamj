@@ -4,7 +4,7 @@
 	<groupId>org.overchat.overham</groupId>
 	<artifactId>overhamj</artifactId>
 	<packaging>jar</packaging>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.1.0-SNAPSHOT</version>
 	<name>overhamj</name>
 	<url>http://maven.apache.org</url>
 	<dependencies>
@@ -30,5 +30,65 @@
 			<artifactId>commons-io</artifactId>
 			<version>2.5</version>
 		</dependency>
+		<dependency>
+			<groupId>org.xerial</groupId>
+			<artifactId>sqlite-jdbc</artifactId>
+			<version>3.7.2</version>
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/net.sf.debian-maven/debian-maven-plugin -->
+		<dependency>
+			<groupId>net.sf.debian-maven</groupId>
+			<artifactId>debian-maven-plugin</artifactId>
+			<version>1.0.5</version>
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/net.sf.json-lib/json-lib -->
+		<dependency>
+			<groupId>net.sf.json-lib</groupId>
+			<artifactId>json-lib</artifactId>
+			<version>2.4</version>
+			<classifier>jdk15</classifier>
+		</dependency>
+		<dependency>
+			<groupId>com.sparkjava</groupId>
+			<artifactId>spark-core</artifactId>
+			<version>2.5.5</version>
+		</dependency>
 	</dependencies>
+	<build>
+		<sourceDirectory>src</sourceDirectory>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.6.1</version>
+				<configuration>
+				<source>1.8</source>
+				<target>1.8</target>
+				</configuration>
+				</plugin>
+			<plugin>
+				<groupId>com.ogr.overchat</groupId>
+				<artifactId>debian-maven-plugin</artifactId>
+				<version>0.1.0-SNAPSHOT</version>
+				<configuration>
+					<options>
+						<version>0.1.0</version>
+						<maintainer>${env.DEBFULLNAME} &lt;${env.DEBEMAIL}&gt;</maintainer>
+						<homepage>https://www.facebook.com/groups/overham/</homepage>
+						<description>Amateur Radio Library</description>
+						<installDir>/usr/bin/overham</installDir>
+						<targetDir>build</targetDir>
+						<files>*.jar ../config/setup.ini </files>
+						<architecture>amd64</architecture>
+					</options>
+					<dependencyOverrides>
+						<dependencyOverride>
+							<name>org.hibernate.hibernate.*</name>
+							<value>hibernate_1.99-1.1</value>
+						</dependencyOverride>
+					</dependencyOverrides>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
 </project>
