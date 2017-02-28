@@ -36,10 +36,12 @@ public class HamDatabase {
 		return this.connection;
 	}
 	
-	void query(final String query) throws SQLException {
+	protected ResultSet query(final String query) throws SQLException {
 		Statement statement = this.connect().createStatement();
-		ResultSet resultSet = statement.executeQuery(query);  
-		while (resultSet.next()) {
-		}
+		ResultSet resultSet = statement.executeQuery(query);
+		return resultSet;
+		//while (resultSet.next()) {
+			//
+		//}
 	}
 }
