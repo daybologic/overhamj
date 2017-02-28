@@ -49,6 +49,7 @@ public class Server {
 
 	Loader classLoader;
 	final private long startTime;
+	private HamDatabase hamDatabase;
 
 	/**
 	 * 
@@ -58,6 +59,7 @@ public class Server {
 		this.classLoader = new Loader(classLoader);
 		Thread.currentThread().setContextClassLoader(classLoader);
 		this.startTime = java.lang.System.currentTimeMillis();
+		this.hamDatabase = new HamDatabase();
 	}
 
 	public Module moduleLookup(final String name) {
@@ -96,6 +98,14 @@ public class Server {
 	 */
 	public long getStartTime() {
 		return this.startTime;
+	}
+
+	/**
+	 * Returns a handle to the database object.  All modules may interrogate this
+	 * database.
+	 */
+	public HamDatabase getHamDatabase() {
+		return this.hamDatabase;
 	}
 
 	public List<String> modules() {
