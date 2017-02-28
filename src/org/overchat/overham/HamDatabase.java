@@ -3,6 +3,12 @@
  */
 package org.overchat.overham;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
 /**
  * @author duncan.palmer
  * The HamDatabase is a shared module, accessible to modules, via the Server,
@@ -12,4 +18,28 @@ package org.overchat.overham;
  */
 public class HamDatabase {
 
+	/**
+	 * Hold a reference to the connection to the database.
+	 * Not for direct use outside of the class.
+	 */
+	private Connection connection = null;
+
+	//
+	ResultSet resultSet = null;
+	Statement statement = null;
+
+	private Connection connect() throws SQLException {
+		//Class.forName("org.sqlite.JDBC");
+		if (this.connection == null)
+			this.connection = DriverManager.getConnection("jdbc:sqlite:HamDatabase.db");
+
+		return this.connection;
+	}
+	
+	void query(final String query) throws SQLException {
+		Statement statement = this.connect().createStatement();
+		ResultSet resultSet = statement.executeQuery(query);  
+		while (resultSet.next()) {
+		}
+	}
 }
