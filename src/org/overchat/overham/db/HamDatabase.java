@@ -28,15 +28,15 @@ public class HamDatabase {
 	ResultSet resultSet = null;
 	Statement statement = null;
 
-	private Connection connect() throws SQLException {
-		//Class.forName("org.sqlite.JDBC");
+	private Connection connect() throws SQLException, ClassNotFoundException {
+		Class.forName("org.sqlite.JDBC");
 		if (this.connection == null)
 			this.connection = DriverManager.getConnection("jdbc:sqlite:HamDatabase.db");
 
 		return this.connection;
 	}
 	
-	protected ResultSet query(final String query) throws SQLException {
+	protected ResultSet query(final String query) throws SQLException, ClassNotFoundException {
 		Statement statement = this.connect().createStatement();
 		ResultSet resultSet = statement.executeQuery(query);
 		return resultSet;
