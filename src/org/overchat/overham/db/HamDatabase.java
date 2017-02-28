@@ -1,7 +1,7 @@
 /**
  * TODO: Copyright notice
  */
-package org.overchat.overham;
+package org.overchat.overham.db;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

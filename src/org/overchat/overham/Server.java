@@ -42,6 +42,7 @@ import java.util.Set;
 import static spark.Spark.*;
 
 import org.apache.commons.io.FilenameUtils;
+import org.overchat.overham.db.HamDatabase;
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
 
