@@ -58,7 +58,7 @@ public class QCode extends Base implements Module {
 	 * Therefore this makes for a very good detainter for user-input.
 	 */
 	protected String detaintAndResolve(final String qCodeInput) {
-		String failStr = new String("");
+		final String failStr = new String("");
 		String qCodeOutput = new String(failStr);
 
 		if (qCodeInput == null)
@@ -67,9 +67,9 @@ public class QCode extends Base implements Module {
 		qCodeOutput = qCodeInput.toUpperCase(); // Only deal with uppercase from here
 
 		if (qCodeOutput.length() == 3) { // Proper call
-			String prefix = qCodeInput.substring(0, 1);
+			String prefix = qCodeOutput.substring(0, 1);
 			if (prefix.equals("Q")) { // Expected prefix?
-				qCodeOutput = qCodeInput.substring(1, 3); // Strip 'Q' off the beginning
+				qCodeOutput = qCodeOutput.substring(1, 3); // Strip 'Q' off the beginning
 			} else { // Abuse
 				return failStr;
 			}
