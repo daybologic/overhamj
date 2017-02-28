@@ -47,7 +47,9 @@ import org.junit.Test;
 
 /**
  * @author duncan.palmer
- *
+ * Note that this test class is derived from HamDatabase because
+ * query() will be made protected in a later version.  You will need
+ * to derive a specific per-module class!
  */
 public class HamDatabaseTest extends HamDatabase {
 

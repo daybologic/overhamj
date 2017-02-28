@@ -64,13 +64,15 @@ public class HamDatabase {
 
 		return this.connection;
 	}
-	
-	protected ResultSet query(final String query) throws SQLException, ClassNotFoundException {
+
+	/**
+	 * Warning! This is public for now, but direct queries will be
+	 * withdrawn in a later version, meaning you will need to subclass
+	 * TODO: Make protected
+	 */
+	public ResultSet query(final String query) throws SQLException, ClassNotFoundException {
 		Statement statement = this.connect().createStatement();
 		ResultSet resultSet = statement.executeQuery(query);
 		return resultSet;
-		//while (resultSet.next()) {
-			//
-		//}
 	}
 }
