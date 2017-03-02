@@ -96,6 +96,47 @@ public class QCode extends Base implements Module {
 	}
 
 	/**
+	 * Given a QCode in the short form 'SL' For 'QSL',
+	 * return the class of code.
+	 */
+	protected CodeClass findCodeClass(final String code) {
+		CodeClass ret;
+
+        my %blocks = ( 
+                'ICAO'        => ['AA', 'NZ'], # Assigned by the International Civil Aviation Organization (ICAO)
+                'Maritime'    => ['OA', 'QZ'],
+                'ITU'         => ['RA', 'UZ'], # Assigned by the International Telecommunications Union (ITU)
+                'Unallocated' => ['VA', 'ZZ'],
+        );  
+
+        if (length($value) == 2) {
+                while (my ($issuer, $range) = each(%blocks)) {
+                        my ($begin, $end) = @$range;
+                        $self->logger->trace('Test range: %s -> %s', $begin, $end);
+                        if ($value ge $begin && $value le $end) {
+                                $self->logger->trace('Range match, %s >= %s && %s <= %s', $value, $begin, $value, $end);
+                                $ret = $issuer;
+                                last;
+                        }   
+                }   
+        }
+  
+		if (2 == code.length()) {
+			//
+		}
+
+        if ($ret) {
+                $self->logger->debug('%s mapped to %s', $self->value, $ret);
+        } else {
+                $self->logger->warning('code %s out of range', $self->value);
+                $ret = 'Out of range';
+        }   
+
+        return $ret;
+}
+	}
+
+	/**
 	 * This is the main entrypoint which is called with the name of the method the
 	 * user requested to call.  A JSON structure is returned.
 	 * @param methodName
@@ -128,10 +169,11 @@ public class QCode extends Base implements Module {
 		try {
 			ResultSet rs = this.owner.getHamDatabase().query("SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?", boundParams);
 			if (rs.next()) {
-				Map<String, String> directions = new HashMap<String, String>(2);
-				directions.put("tx", rs.getString("meaningTx"));
-				directions.put("rx", rs.getString("meaningRx"));
-				output.accumulate("data", directions);
+				Map<String, String> data = new HashMap<String, String>(2);
+				data.put("tx", rs.getString("meaningTx"));
+				data.put("rx", rs.getString("meaningRx"));
+				data.put("class", this.findCodeClass(code));
+				output.accumulate("data", data);
 				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
 			} else {
 				output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
