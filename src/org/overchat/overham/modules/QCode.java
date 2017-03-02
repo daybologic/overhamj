@@ -32,6 +32,10 @@
 
 package org.overchat.overham.modules;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import org.overchat.overham.Server;
@@ -102,14 +106,29 @@ public class QCode extends Base implements Module {
 		} else if (methodName.equals("class")) {
 			//return userClass(jsonObject);
 		} else if (methodName.equals("lookup")) {
-			return userLookup(jsonObject);
+			return userLookup(jsonObject, methodParams);
 		}
 		return null;
 	}
 
-	public JSONObject userLookup(JSONObject output) {
-		//this.owner.getHamDatabase().query("SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?
-		output.accumulate("data", "Hello world");
+	public JSONObject userLookup(JSONObject output, Map<String, String> methodParams) {
+		String code = this.detaintAndResolve(methodParams.get("code"));
+		List<String> boundParams = new ArrayList<String>(1);
+		boundParams.add(code);
+		ResultSet rs = null;
+
+		try {
+			rs = this.owner.getHamDatabase().query("SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?", boundParams);
+			if (rs.next()) {
+				output.accumulate("data1", rs.getString("meaningTx"));
+				output.accumulate("data2", rs.getString("meaningRx"));
+			}
+		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		}
+
 		return output;
 	}
 
