@@ -114,9 +114,16 @@ public class QCode extends Base implements Module {
 	}
 
 	public JSONObject userLookup(JSONObject output, Map<String, String> methodParams) {
+		List<String> boundParams;
 		String code = this.detaintAndResolve(methodParams.get("code"));
-		List<String> boundParams = new ArrayList<String>(1);
-		boundParams.add(code);
+
+		if (code == null) {
+			output = this.buildErrorForUser(output, ExitCodes.MISSING);
+			return output;
+		} else {
+			boundParams = new ArrayList<String>(1);
+			boundParams.add(code);
+		}
 
 		try {
 			ResultSet rs = this.owner.getHamDatabase().query("SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?", boundParams);
