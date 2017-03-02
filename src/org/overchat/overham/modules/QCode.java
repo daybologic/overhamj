@@ -125,9 +125,9 @@ public class QCode extends Base implements Module {
 				directions.put("tx", rs.getString("meaningTx"));
 				directions.put("rx", rs.getString("meaningRx"));
 				output.accumulate("data", directions);
-				output.accumulate("exitCode", ExitCodes.SUCCESS.ordinal());
+				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
 			} else {
-				output.accumulate("exitCode", ExitCodes.NOT_FOUND.ordinal());
+				output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
 			}
 		} catch (SQLException e) {
 			// TODO: Log error
