@@ -35,11 +35,13 @@ package org.overchat.overham.modules;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 
 import net.sf.json.JSONObject;
@@ -115,13 +117,17 @@ public class QCode extends Base implements Module {
 		String code = this.detaintAndResolve(methodParams.get("code"));
 		List<String> boundParams = new ArrayList<String>(1);
 		boundParams.add(code);
-		ResultSet rs = null;
 
 		try {
-			rs = this.owner.getHamDatabase().query("SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?", boundParams);
+			ResultSet rs = this.owner.getHamDatabase().query("SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?", boundParams);
 			if (rs.next()) {
-				output.accumulate("data1", rs.getString("meaningTx"));
-				output.accumulate("data2", rs.getString("meaningRx"));
+				Map<String, String> directions = new HashMap<String, String>(2);
+				directions.put("tx", rs.getString("meaningTx"));
+				directions.put("rx", rs.getString("meaningRx"));
+				output.accumulate("data", directions);
+				output.accumulate("exitCode", ExitCodes.SUCCESS.ordinal());
+			} else {
+				output.accumulate("exitCode", ExitCodes.NOT_FOUND.ordinal());
 			}
 		} catch (SQLException e) {
 			// TODO: Log error
