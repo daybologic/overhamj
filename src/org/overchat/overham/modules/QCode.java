@@ -36,10 +36,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.overchat.overham.Server;
+import org.overchat.overham.modules.qcode.CodeClass;
+import org.overchat.overham.modules.qcode.RangeLimits;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
@@ -100,40 +104,50 @@ public class QCode extends Base implements Module {
 	 * return the class of code.
 	 */
 	protected CodeClass findCodeClass(final String code) {
-		CodeClass ret;
+		CodeClass ret = null;
 
-        my %blocks = ( 
-                'ICAO'        => ['AA', 'NZ'], # Assigned by the International Civil Aviation Organization (ICAO)
-                'Maritime'    => ['OA', 'QZ'],
-                'ITU'         => ['RA', 'UZ'], # Assigned by the International Telecommunications Union (ITU)
-                'Unallocated' => ['VA', 'ZZ'],
-        );  
+		Map<CodeClass, RangeLimits> rangeMap = new HashMap<CodeClass, RangeLimits>(4);
+		// Assigned by the International Civil Aviation Organization (ICAO)
+		rangeMap.put(CodeClass.ICAO, new RangeLimits("AA", "NZ"));
+		rangeMap.put(CodeClass.Maritime, new RangeLimits("OA", "QZ"));
+		// Assigned by the International Telecommunications Union (ITU)
+		rangeMap.put(CodeClass.ITU, new RangeLimits("RA", "UZ"));
+		rangeMap.put(CodeClass.Unallocated, new RangeLimits("VA", "ZZ"));
 
-        if (length($value) == 2) {
-                while (my ($issuer, $range) = each(%blocks)) {
-                        my ($begin, $end) = @$range;
-                        $self->logger->trace('Test range: %s -> %s', $begin, $end);
-                        if ($value ge $begin && $value le $end) {
-                                $self->logger->trace('Range match, %s >= %s && %s <= %s', $value, $begin, $value, $end);
-                                $ret = $issuer;
-                                last;
-                        }   
-                }   
-        }
-  
+ //                       if ($value ge $begin && $value le $end) {
+  //                              $self->logger->trace('Range match, %s >= %s && %s <= %s', $value, $begin, $value, $end);
+    //                            $ret = $issuer;
+      //                          last;
+        //                }   
+
+
 		if (2 == code.length()) {
-			//
+			Set<CodeClass> codeClassSet = rangeMap.keySet();
+			Iterator<CodeClass> codeClassIterator = codeClassSet.iterator();
+			while (codeClassIterator.hasNext()) {
+				CodeClass codeClass = codeClassIterator.next();
+				RangeLimits rangeLimits = rangeMap.get(codeClass);
+				java.lang.System.out.println(String.format(
+					"Test range: %s -> %s",
+					rangeLimits.begin, rangeLimits.end
+				));
+				ret = codeClass; // FIXME: DO NOT DO THIS (NO mATCHER)
+			}
 		}
 
-        if ($ret) {
-                $self->logger->debug('%s mapped to %s', $self->value, $ret);
-        } else {
-                $self->logger->warning('code %s out of range', $self->value);
-                $ret = 'Out of range';
-        }   
+		if (ret != null) {
+			java.lang.System.out.println(String.format(
+				"%s mapped to %s",
+				code, ret.toString()
+			));
+		} else {
+			java.lang.System.out.println(String.format(
+				"code %s out of range",
+				code
+			));
+		}
 
-        return $ret;
-}
+		return ret;
 	}
 
 	/**
@@ -172,7 +186,7 @@ public class QCode extends Base implements Module {
 				Map<String, String> data = new HashMap<String, String>(2);
 				data.put("tx", rs.getString("meaningTx"));
 				data.put("rx", rs.getString("meaningRx"));
-				data.put("class", this.findCodeClass(code));
+				//data.put("class", this.findCodeClass(code)); FIXME
 				output.accumulate("data", data);
 				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
 			} else {
