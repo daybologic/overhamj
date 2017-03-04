@@ -76,9 +76,7 @@ public class Index extends Base implements Module {
 			if (module == null) continue;
 			List<String> callNames = module.calls();
 			for (String callName : callNames) {
-				routeList.add(String.join(
-					"/", moduleName.toLowerCase(), callName
-				));
+				routeList.add(owner.buildRoutePath(moduleName, callName));
 			}
 		}
 		output.accumulate("data", routeList);
@@ -90,5 +88,6 @@ public class Index extends Base implements Module {
 	public void init(Server server) {
 		super.init(server);
 		this.userMethodMap.put("routes", null);
+		this.userMethodMap.put("", null); // Special entry for '/index' itself
 	}
 }
