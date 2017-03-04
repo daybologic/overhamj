@@ -162,13 +162,48 @@ public class QCode extends Base implements Module {
 	public JSONObject call(String methodName, Map<String, String> methodParams) {
 		JSONObject jsonObject = new JSONObject();
 		if (methodName.equals("validate")) {
-			//return userValidate(jsonObject);
-		} else if (methodName.equals("class")) {
-			//return userClass(jsonObject);
+			return userValidate(jsonObject, methodParams);
+		} else if (methodName.equals("authority")) {
+			return userAuthority(jsonObject, methodParams);
 		} else if (methodName.equals("lookup")) {
 			return userLookup(jsonObject, methodParams);
 		}
 		return null;
+	}
+
+	public JSONObject userAuthority(JSONObject output, Map<String, String> methodParams) {
+		List<String> boundParams;
+		String code = this.detaintAndResolve(methodParams.get("code"));
+
+		if (code == null) {
+			output = this.buildErrorForUser(output, ExitCodes.MISSING);
+			return output;
+		} else {
+			boundParams = new ArrayList<String>(1);
+			boundParams.add(code);
+		}
+
+		output.accumulate("data", this.findCodeAuthority(code).toString());
+		output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
+		return output;
+	}
+
+	public JSONObject userValidate(JSONObject output, Map<String, String> methodParams) {
+		List<String> boundParams;
+		String code = this.detaintAndResolve(methodParams.get("code"));
+
+		if (code == null) {
+			output = this.buildErrorForUser(output, ExitCodes.MISSING);
+			return output;
+		} else {
+			boundParams = new ArrayList<String>(1);
+			boundParams.add(code);
+		}
+
+		Authority authority = findCodeAuthority(code);
+		output.accumulate("data", (authority == null || authority == Authority.Unallocated) ? (0) : (1));
+		output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
+		return output;
 	}
 
 	public JSONObject userLookup(JSONObject output, Map<String, String> methodParams) {
@@ -208,7 +243,7 @@ public class QCode extends Base implements Module {
 	public void init(Server server) {
 		super.init(server);
 		this.userMethodMap.put("validate", null);
-		this.userMethodMap.put("class", null);
+		this.userMethodMap.put("authority", null);
 		this.userMethodMap.put("lookup", null);
 	}
 }
