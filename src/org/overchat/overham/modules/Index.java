@@ -38,6 +38,9 @@
  */
 package org.overchat.overham.modules;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -68,6 +71,15 @@ public class Index extends Base implements Module {
 		return null;
 	}
 
+	@Override
+	public String callAndDecode(String methodName, Map<String, String> requestParams) {
+		if (methodName.equals("")) { // Special processing, no JSON (/index page)
+			return readIndex();
+		} else { // Normal processing for all other methods
+			return super.callAndDecode(methodName, requestParams);
+		}
+	}
+
 	public JSONObject userRoutes(JSONObject output) {
 		List<String> routeList = new ArrayList<String>();
 		List<String> moduleNames = owner.modules();
@@ -89,5 +101,17 @@ public class Index extends Base implements Module {
 		super.init(server);
 		this.userMethodMap.put("routes", null);
 		this.userMethodMap.put("", null); // Special entry for '/index' itself
+	}
+
+	private String readIndex() {
+		String contents = null;
+
+		try {
+			contents = new String(Files.readAllBytes(Paths.get("src/main/resources/index.html")));
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return contents;
 	}
 }
