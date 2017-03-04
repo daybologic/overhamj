@@ -10,7 +10,7 @@ import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import org.overchat.overham.modules.qcode.CodeClass;
+import org.overchat.overham.modules.qcode.Authority;
 
 /**
  * @author duncan.palmer
@@ -65,20 +65,25 @@ public class QCodeTest extends QCode {
 	}
 
 	@Test
-	public void testFindCodeClass() {
-		assertEquals(CodeClass.ITU, findCodeClass("SL"));
-		assertEquals(CodeClass.ICAO, findCodeClass("NH"));
-		assertEquals(CodeClass.Unallocated, findCodeClass("VA"));
-		assertEquals(CodeClass.Unallocated, findCodeClass("ZZ"));
-		assertEquals(CodeClass.ITU, findCodeClass("RZ"));
-		assertEquals(CodeClass.ITU, findCodeClass("SB"));
-		assertEquals(CodeClass.ITU, findCodeClass("RM"));
-		assertEquals(CodeClass.Maritime, findCodeClass("OC"));
-		assertEquals(CodeClass.Maritime, findCodeClass("OK"));
-		assertEquals(CodeClass.Maritime, findCodeClass("OA"));
-		assertEquals(CodeClass.Maritime, findCodeClass("OI"));
-		assertEquals(CodeClass.ICAO, findCodeClass("KH"));
-		assertEquals(CodeClass.ICAO, findCodeClass("BF"));
+	public void testFindCodeAuthority() {
+		assertEquals(Authority.ITU, findCodeAuthority("SL"));
+		assertEquals(Authority.ICAO, findCodeAuthority("NH"));
+		assertEquals(Authority.Unallocated, findCodeAuthority("VA"));
+		assertEquals(Authority.Unallocated, findCodeAuthority("ZZ"));
+		assertEquals(Authority.ITU, findCodeAuthority("RZ"));
+		assertEquals(Authority.ITU, findCodeAuthority("SB"));
+		assertEquals(Authority.ITU, findCodeAuthority("RM"));
+		assertEquals(Authority.Maritime, findCodeAuthority("OC"));
+		assertEquals(Authority.Maritime, findCodeAuthority("OK"));
+		assertEquals(Authority.Maritime, findCodeAuthority("OA"));
+		assertEquals(Authority.Maritime, findCodeAuthority("OI"));
+		assertEquals(Authority.ICAO, findCodeAuthority("KH"));
+		assertEquals(Authority.ICAO, findCodeAuthority("BF"));
+		assertNull(findCodeAuthority("XXX"));
+		assertNull(findCodeAuthority("X"));
+		assertNull(findCodeAuthority("oc"));
+		assertNull(findCodeAuthority(""));
+		assertNull(findCodeAuthority(null));
 	}
 
 }

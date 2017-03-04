@@ -42,7 +42,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.overchat.overham.Server;
-import org.overchat.overham.modules.qcode.CodeClass;
+import org.overchat.overham.modules.qcode.Authority;
 import org.overchat.overham.modules.qcode.RangeLimits;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
@@ -101,32 +101,31 @@ public class QCode extends Base implements Module {
 
 	/**
 	 * Given a QCode in the short form 'SL' For 'QSL',
-	 * return the class of code.
+	 * return the class of code.  If the input in not valid,
+	 * the method returns null.
 	 */
-	protected CodeClass findCodeClass(final String code) {
-		CodeClass ret = null;
+	protected Authority findCodeAuthority(final String code) {
+		Authority ret = null;
+		if (code == null) return ret;
 
-		Map<CodeClass, RangeLimits> rangeMap = new HashMap<CodeClass, RangeLimits>(4);
+		Map<Authority, RangeLimits> rangeMap = new HashMap<Authority, RangeLimits>(4);
 		// Assigned by the International Civil Aviation Organization (ICAO)
-		rangeMap.put(CodeClass.ICAO, new RangeLimits("AA", "NZ"));
-		rangeMap.put(CodeClass.Maritime, new RangeLimits("OA", "QZ"));
+		rangeMap.put(Authority.ICAO, new RangeLimits("AA", "NZ"));
+		rangeMap.put(Authority.Maritime, new RangeLimits("OA", "QZ"));
 		// Assigned by the International Telecommunications Union (ITU)
-		rangeMap.put(CodeClass.ITU, new RangeLimits("RA", "UZ"));
-		rangeMap.put(CodeClass.Unallocated, new RangeLimits("VA", "ZZ"));
+		rangeMap.put(Authority.ITU, new RangeLimits("RA", "UZ"));
+		rangeMap.put(Authority.Unallocated, new RangeLimits("VA", "ZZ"));
 
 		if (2 == code.length()) {
-			Set<CodeClass> codeClassSet = rangeMap.keySet();
-			Iterator<CodeClass> codeClassIterator = codeClassSet.iterator();
+			Set<Authority> codeClassSet = rangeMap.keySet();
+			Iterator<Authority> codeClassIterator = codeClassSet.iterator();
 			while (codeClassIterator.hasNext()) {
-				CodeClass codeClass = codeClassIterator.next();
+				Authority codeClass = codeClassIterator.next();
 				RangeLimits rangeLimits = rangeMap.get(codeClass);
 				java.lang.System.out.println(String.format(
 					"Test range: %s -> %s",
 					rangeLimits.begin, rangeLimits.end
 				));
-				//if ($value ge $begin && $value le $end) {
-				//	break;
-				//}
 				if (code.compareTo(rangeLimits.begin) >= 0 && code.compareTo(rangeLimits.end) <= 0) {
 					java.lang.System.out.println(String.format(
 						"Range match, %s >= %s && %s <= %s",
@@ -187,10 +186,10 @@ public class QCode extends Base implements Module {
 		try {
 			ResultSet rs = this.owner.getHamDatabase().query("SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?", boundParams);
 			if (rs.next()) {
-				Map<String, String> data = new HashMap<String, String>(2);
+				Map<String, String> data = new HashMap<String, String>(3);
 				data.put("tx", rs.getString("meaningTx"));
 				data.put("rx", rs.getString("meaningRx"));
-				//data.put("class", this.findCodeClass(code)); FIXME
+				data.put("authority", this.findCodeAuthority(code).toString());
 				output.accumulate("data", data);
 				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
 			} else {
