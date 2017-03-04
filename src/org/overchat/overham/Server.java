@@ -34,12 +34,21 @@ package org.overchat.overham;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import static spark.Spark.*;
 
 import org.apache.commons.io.FilenameUtils;
+import org.overchat.overham.db.HamDatabase;
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
+
+import spark.Request;
+import spark.Response;
+import spark.Route;
 
 /**
  * @author duncan.palmer
@@ -49,6 +58,7 @@ public class Server {
 
 	Loader classLoader;
 	final private long startTime;
+	private HamDatabase hamDatabase;
 
 	/**
 	 * 
@@ -58,6 +68,7 @@ public class Server {
 		this.classLoader = new Loader(classLoader);
 		Thread.currentThread().setContextClassLoader(classLoader);
 		this.startTime = java.lang.System.currentTimeMillis();
+		this.hamDatabase = new HamDatabase();
 	}
 
 	public Module moduleLookup(final String name) {
@@ -98,6 +109,14 @@ public class Server {
 		return this.startTime;
 	}
 
+	/**
+	 * Returns a handle to the database object.  All modules may interrogate this
+	 * database.
+	 */
+	public HamDatabase getHamDatabase() {
+		return this.hamDatabase;
+	}
+
 	public List<String> modules() {
 		List<String> modules = new ArrayList<String>();
 		final String path = "bin/org/overchat/overham/modules/";
@@ -116,17 +135,30 @@ public class Server {
 	}
 
 	public void init() {
-		//get("/system/uptime", (req, res) -> moduleLookup("System").call("uptime")); // This should not be here
-		//get("/dummy/test", (req, res) -> moduleLookup("Dummy").call("test")); // This should not be here
-		//get("/system/modules", (req, res) -> moduleLookup("System").call("modules")); // This should not be here
 		List<String> modules = this.modules();
 		for (String moduleName : modules) { // First letter is uppercase
 			Module module = this.moduleLookup(moduleName);
 			if (module == null) continue;
 			List<String> methods = module.calls();
 			for (String methodName : methods) {
-				get(String.format("/%s/%s", moduleName.toLowerCase(), methodName), (req, res)
-				    -> moduleLookup(moduleName).callAndDecode(methodName));
+				String routePath = String.format("/%s/%s", moduleName.toLowerCase(), methodName);
+				java.lang.System.out.println("Created route path: " + routePath);
+				get(
+					routePath,
+					"application/json",
+					new Route() {
+						@Override
+						public Object handle(Request request, Response response) {
+							Map<String, String> requestParams = new HashMap<String, String>();
+							Set<String> argNames = request.queryParams();
+							for (String argName : argNames) {
+								requestParams.put(argName, request.queryParams(argName));
+							}
+							//
+							return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
+						}
+					}
+				);
 			}
 		}
 	}

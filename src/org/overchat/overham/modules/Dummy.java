@@ -38,6 +38,8 @@
  */
 package org.overchat.overham.modules;
 
+import java.util.Map;
+
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.interfaces.Module;
@@ -57,9 +59,9 @@ public class Dummy extends Base implements Module {
 	 * @param name
 	 */
 	@Override
-	public JSONObject call(final String name) {
+	public JSONObject call(String methodName, Map<String, String> methodParams) {
 		JSONObject jsonObject = new JSONObject();
-		if (name.equals("noop")) {
+		if (methodName.equals("noop")) {
 			return userNoop(jsonObject);
 		}
 		return null;
