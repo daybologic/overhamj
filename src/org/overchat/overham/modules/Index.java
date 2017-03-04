@@ -73,6 +73,7 @@ public class Index extends Base implements Module {
 		List<String> moduleNames = owner.modules();
 		for (String moduleName : moduleNames) {
 			Module module = owner.moduleLookup(moduleName);
+			if (module == null) continue;
 			List<String> callNames = module.calls();
 			for (String callName : callNames) {
 				routeList.add(String.join(
