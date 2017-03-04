@@ -114,13 +114,6 @@ public class QCode extends Base implements Module {
 		rangeMap.put(CodeClass.ITU, new RangeLimits("RA", "UZ"));
 		rangeMap.put(CodeClass.Unallocated, new RangeLimits("VA", "ZZ"));
 
- //                       if ($value ge $begin && $value le $end) {
-  //                              $self->logger->trace('Range match, %s >= %s && %s <= %s', $value, $begin, $value, $end);
-    //                            $ret = $issuer;
-      //                          last;
-        //                }   
-
-
 		if (2 == code.length()) {
 			Set<CodeClass> codeClassSet = rangeMap.keySet();
 			Iterator<CodeClass> codeClassIterator = codeClassSet.iterator();
@@ -131,7 +124,18 @@ public class QCode extends Base implements Module {
 					"Test range: %s -> %s",
 					rangeLimits.begin, rangeLimits.end
 				));
-				ret = codeClass; // FIXME: DO NOT DO THIS (NO mATCHER)
+				//if ($value ge $begin && $value le $end) {
+				//	break;
+				//}
+				if (code.compareTo(rangeLimits.begin) >= 0 && code.compareTo(rangeLimits.end) <= 0) {
+					java.lang.System.out.println(String.format(
+						"Range match, %s >= %s && %s <= %s",
+						code, rangeLimits.begin,
+						code, rangeLimits.end
+					));
+					ret = codeClass;
+					break;
+				}
 			}
 		}
 
