@@ -42,6 +42,7 @@ import java.util.Set;
 import static spark.Spark.*;
 
 import org.apache.commons.io.FilenameUtils;
+import org.overchat.overham.db.HamDatabase;
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
 
@@ -57,6 +58,7 @@ public class Server {
 
 	Loader classLoader;
 	final private long startTime;
+	private HamDatabase hamDatabase;
 
 	/**
 	 * 
@@ -66,6 +68,7 @@ public class Server {
 		this.classLoader = new Loader(classLoader);
 		Thread.currentThread().setContextClassLoader(classLoader);
 		this.startTime = java.lang.System.currentTimeMillis();
+		this.hamDatabase = new HamDatabase();
 	}
 
 	public Module moduleLookup(final String name) {
@@ -106,6 +109,14 @@ public class Server {
 		return this.startTime;
 	}
 
+	/**
+	 * Returns a handle to the database object.  All modules may interrogate this
+	 * database.
+	 */
+	public HamDatabase getHamDatabase() {
+		return this.hamDatabase;
+	}
+
 	public List<String> modules() {
 		List<String> modules = new ArrayList<String>();
 		final String path = "bin/org/overchat/overham/modules/";
@@ -123,6 +134,15 @@ public class Server {
 		return modules;
 	}
 
+	public String buildRoutePath(final String moduleName, final String methodName) {
+		StringBuilder sb = new StringBuilder(moduleName.toLowerCase());
+		if (methodName.length() > 0) {
+			sb.append("/");
+			sb.append(methodName);
+		}
+		return sb.toString();
+	}
+
 	public void init() {
 		List<String> modules = this.modules();
 		for (String moduleName : modules) { // First letter is uppercase
@@ -130,7 +150,7 @@ public class Server {
 			if (module == null) continue;
 			List<String> methods = module.calls();
 			for (String methodName : methods) {
-				String routePath = String.format("/%s/%s", moduleName.toLowerCase(), methodName);
+				String routePath = buildRoutePath(moduleName, methodName);
 				java.lang.System.out.println("Created route path: " + routePath);
 				get(
 					routePath,

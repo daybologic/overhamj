@@ -119,4 +119,18 @@ public enum ExitCodes {
 			return "No such command";
 		}
 	},
+
+	/**
+	 * NOT_FOUND
+	 * Whatever you looked up does not exist.  nb. This is always used for specifics,
+	 * for example, if you look up a QCode, and we don't know it, we use this error.
+	 * It is not used for more fundamental issues, such as using a module which isn't 
+	 * loaded.
+	 */
+	NOT_FOUND { // 6
+		@Override
+		public String toString() {
+			return "Not found";
+		}
+	},
 };
