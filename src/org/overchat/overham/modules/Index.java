@@ -47,6 +47,7 @@ import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 
 import net.sf.json.JSONObject;
@@ -92,8 +93,7 @@ public class Index extends Base implements Module {
 			}
 		}
 		output.accumulate("data", routeList);
-		//return this.buildErrorForUser(output, ExitCodes.SUCCESS); // FIXME
-		return output;
+		return this.buildErrorForUser(output, ExitCodes.SUCCESS);
 	}
 
 	@Override
