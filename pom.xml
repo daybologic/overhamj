@@ -4,7 +4,7 @@
 	<groupId>org.overchat.overham</groupId>
 	<artifactId>overhamj</artifactId>
 	<packaging>jar</packaging>
-	<version>0.1.0-SNAPSHOT</version>
+	<version>0.1.0</version>
 	<name>overhamj</name>
 	<url>http://maven.apache.org</url>
 	<dependencies>
@@ -69,7 +69,7 @@
 			<plugin>
 				<groupId>com.ogr.overchat</groupId>
 				<artifactId>debian-maven-plugin</artifactId>
-				<version>0.1.0-SNAPSHOT</version>
+				<version>0.1.0</version>
 				<configuration>
 					<options>
 						<version>0.1.0</version>
