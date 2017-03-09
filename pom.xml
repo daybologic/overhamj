@@ -68,7 +68,7 @@
 				</configuration>
 				</plugin>
 			<plugin>
-				<groupId>com.ogr.overchat</groupId>
+				<groupId>com.org.overchat</groupId>
 				<artifactId>debian-maven-plugin</artifactId>
 				<version>0.1.0-SNAPSHOT</version>
 				<configuration>
