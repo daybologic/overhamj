@@ -34,9 +34,11 @@ package org.overchat.overham.db;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 /**
  * @author duncan.palmer
@@ -70,9 +72,41 @@ public class HamDatabase {
 	 * withdrawn in a later version, meaning you will need to subclass
 	 * TODO: Make protected
 	 */
-	public ResultSet query(final String query) throws SQLException, ClassNotFoundException {
-		Statement statement = this.connect().createStatement();
-		ResultSet resultSet = statement.executeQuery(query);
+	public ResultSet query(final String query, final List<String> boundParams)
+			throws SQLException {
+
+		PreparedStatement statement = null;
+
+		try {
+			statement = this.connect().prepareStatement(query);
+		} catch (ClassNotFoundException e) {
+			// TODO: logger
+			java.lang.System.out.println(e);
+			throw new SQLException("Converted ClassNotFoundException to SQLException", e);
+		}
+
+		if (boundParams != null) {
+			int paramPos = 0;
+			for (String boundParam : boundParams) {
+				statement.setString(++paramPos, boundParam);
+				java.lang.System.out.println(String.format(
+					"Bound %d: %s",
+					paramPos,
+					boundParam
+				));
+			}
+		}
+
+		ResultSet resultSet = statement.executeQuery();
 		return resultSet;
 	}
+
+	/**
+	 * Warning! This is public for now, but direct queries will be
+	 * withdrawn in a later version, meaning you will need to subclass
+	 * TODO: Make protected
+	 */
+	 public ResultSet query(final String query) throws SQLException {
+	 	return query(query, null);
+	 }
 }

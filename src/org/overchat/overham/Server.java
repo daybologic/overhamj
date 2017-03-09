@@ -134,6 +134,15 @@ public class Server {
 		return modules;
 	}
 
+	public String buildRoutePath(final String moduleName, final String methodName) {
+		StringBuilder sb = new StringBuilder(moduleName.toLowerCase());
+		if (methodName.length() > 0) {
+			sb.append("/");
+			sb.append(methodName);
+		}
+		return sb.toString();
+	}
+
 	public void init() {
 		List<String> modules = this.modules();
 		for (String moduleName : modules) { // First letter is uppercase
@@ -141,7 +150,7 @@ public class Server {
 			if (module == null) continue;
 			List<String> methods = module.calls();
 			for (String methodName : methods) {
-				String routePath = String.format("/%s/%s", moduleName.toLowerCase(), methodName);
+				String routePath = buildRoutePath(moduleName, methodName);
 				java.lang.System.out.println("Created route path: " + routePath);
 				get(
 					routePath,
