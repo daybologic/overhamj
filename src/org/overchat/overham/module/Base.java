@@ -82,13 +82,24 @@ public abstract class Base {
 	}
 
 	/**
+	 * Standard helper for building both the exitCode and the error string for
+	 * the user.
+	 */
+	protected JSONObject buildErrorForUser(JSONObject output, final ExitCodes exitCode) {
+		output.accumulate("exitCode", exitCode.ordinal());
+		output.accumulate("error", exitCode.toString());
+		return output;
+	}
+
+	/**
 	 * This call is used when call() is used against a module, but that method does not
 	 * exist.
 	 */
-	 protected JSONObject noSuchCall(JSONObject output) {
-	 	output.accumulate("error", "No such call");
-	 	return output;
-	 }
+	protected JSONObject noSuchCall(JSONObject output) {
+		ExitCodes exitCode = ExitCodes.NO_SUCH_COMMAND;
+		output = buildErrorForUser(output, exitCode);
+		return output;
+	}
 
 	public String callAndDecode(String methodName, Map<String, String> requestParams) {
 		JSONObject result = this.call(methodName, requestParams);
@@ -99,7 +110,7 @@ public abstract class Base {
 				"Whoops hit call returning NULL with methodName %s",
 				methodName
 			));
-			result.accumulate("error", "Null result");
+			result = buildErrorForUser(result, ExitCodes.FAILURE);
 		}
 
 		return result.toString();
