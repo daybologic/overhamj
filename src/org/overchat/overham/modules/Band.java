@@ -62,11 +62,11 @@ public class Band extends Base implements Module {
 	public JSONObject call(String methodName, Map<String, String> requestParams) {
 		JSONObject jsonObject = new JSONObject();
 		if (methodName.equals("lookup")) {
-			return this.userLookup(jsonObject);
+			return this.userLookup(jsonObject, requestParams);
 		} else if (methodName.equals("search")) {
-			return this.userSearch(jsonObject);
+			return this.userSearch(jsonObject, requestParams);
 		} else if (methodName.equals("validate") {
-			return this.userValidate(jsonObject);
+			return this.userValidate(jsonObject, requestParams);
 		} else {
 			return this.noSuchCall(jsonObject);
 		}
@@ -91,7 +91,7 @@ The return value is a new instance of the Band package.
 
 The id of the band is subject to change between releases, and you should
 therefore call the C<search> method first.
-	public JSONObject userLookup(String methodName) {
+	public JSONObject userLookup(String methodName, Map<String, String> methodParams) {
 		my ($self, $id) = @_;
 	my ($bandInfo, $newObj);
 
@@ -130,7 +130,7 @@ The following criteria are recognized:
   * hz; The frequency in Hz; we know the upper and lower frequency limits
     of the bands, so this is a good critereon.
 
-	public JSONObject userSearch(String methodName) {
+	public JSONObject userSearch(String methodName, Map<String, String> methodParams) {
 	
 		my ($self, %criteria) = @_;
 	my (@answer, $q, @additional);
@@ -163,7 +163,7 @@ The following criteria are recognized:
 	return @answer;
 	}
 
-	public JSONObject userValidate(String methodName) {
+	public JSONObject userValidate(String methodName, Map<String, String> methodParams) {
 		my ($self) = @_;
 	my ($ref, $isValid);
 
