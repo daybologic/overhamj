@@ -80,37 +80,48 @@ public class Band extends Base implements Module {
 		this.userMethodMap.put("validate", null);
 	}
 
-This method is the primary function of concern to users of the package.
-Is takes an optional Band, which is a integer, not an object, and looks
-up the information is the database, connecting if necessary.
-
-If a Band is not supplied, the attribute C<id> is used instead.
-If neither is specified, the method calls object C<die>.
-
-The return value is a new instance of the Band package.
-
-The id of the band is subject to change between releases, and you should
-therefore call the C<search> method first.
+	/**
+	 * The lookup method resolves an id to all known band data, but you need the id first.
+	 * The id of the band is subject to change between releases, and you should
+	 * therefore call the C<search> method first.
+	 */
 	public JSONObject userLookup(String methodName, Map<String, String> methodParams) {
-		my ($self, $id) = @_;
-	my ($bandInfo, $newObj);
+		List<String> boundParams;
+		String code = this.detaintAndResolve(methodParams.get("code"));
 
-	$id = $self->id unless ($id);
-	$self->die('band id not specified') unless ($id);
-	$self->die('Database required for lookup') unless ($self->db);
+		if (methodParams.get("id") != null && !methodParams.get("id").isEmpty()) {
+			boundParams = new ArrayList<String>(1);
+			boundParams.add(methodParams.get("id"));
+		} else {
+			output = this.buildErrorForUser(output, ExitCodes.MISSING);
+			return output;
+		}
 
-	$bandInfo = $self->db->fetchOne('SELECT b.id, b.country, n.name, l.lower, l.upper FROM bandNames n, bands b, bandLimits l WHERE b.bandLimit=l.id AND b.bandName=n.id AND b.id = ? LIMIT 1', $id);
+		final String q = "SELECT b.id, b.country, n.name, l.lower, l.upper "
+		    + "FROM bandNames n, bands b, bandLimits l "
+		    + "WHERE b.bandLimit=l.id AND b.bandName=n.id AND b.id = ? LIMIT 1";
 
-	$newObj = $self->clone(
-		id      => $bandInfo->{id},
-		country => $bandInfo->{country},
-		db      => $self->db,
-		name    => $bandInfo->{name},
-		lower   => $bandInfo->{lower},
-		upper   => $bandInfo->{upper},
-	) if ($bandInfo);
+		try {
+			ResultSet rs = this.owner.getHamDatabase().query(q, boundParams);
+			if (rs.next()) {
+				Map<String, String> data = new HashMap<String, String>(3);
+				data.put("id", rs.getInteger("id"));
+				data.put("country", rs.getString("country"));
+				data.put("name", rs.getString("name"));
+				data.put("lower", rs.getInteger("lower"));
+				data.put("upper", rs.getInteger("upper"));
+				output.accumulate("data", data);
+				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
+			} else {
+				output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
+			}
+		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		}
 
-	return $newObj;
+		return output;
 	}
 
 Find a band id, which may be passed to C<lookup>, given a set of criteria.
