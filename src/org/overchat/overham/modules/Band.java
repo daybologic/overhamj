@@ -32,6 +32,9 @@
 
 package org.overchat.overham.modules;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +43,7 @@ import net.sf.json.*;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 
 /**
@@ -85,9 +89,8 @@ public class Band extends Base implements Module {
 	 * The id of the band is subject to change between releases, and you should
 	 * therefore call the C<search> method first.
 	 */
-	public JSONObject userLookup(String methodName, Map<String, String> methodParams) {
+	public JSONObject userLookup(JSONObject output, Map<String, String> methodParams) {
 		List<String> boundParams;
-		String code = this.detaintAndResolve(methodParams.get("code"));
 
 		if (methodParams.get("id") != null && !methodParams.get("id").isEmpty()) {
 			boundParams = new ArrayList<String>(1);
@@ -105,11 +108,11 @@ public class Band extends Base implements Module {
 			ResultSet rs = this.owner.getHamDatabase().query(q, boundParams);
 			if (rs.next()) {
 				Map<String, String> data = new HashMap<String, String>(3);
-				data.put("id", rs.getInteger("id"));
+				data.put("id", rs.getString("id"));
 				data.put("country", rs.getString("country"));
 				data.put("name", rs.getString("name"));
-				data.put("lower", rs.getInteger("lower"));
-				data.put("upper", rs.getInteger("upper"));
+				data.put("lower", rs.getString("lower"));
+				data.put("upper", rs.getString("upper"));
 				output.accumulate("data", data);
 				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
 			} else {
