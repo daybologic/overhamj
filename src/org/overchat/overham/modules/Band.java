@@ -124,25 +124,25 @@ public class Band extends Base implements Module {
 		return output;
 	}
 
-Find a band id, which may be passed to C<lookup>, given a set of criteria.
-Zero is returned on failure to find such a band.
-
-The following criteria are recognized:
-
-  * id; you probably don't know this, but if you do, it's a shortcut.
-    This is provided to avoid special handling in client code.  Clearly
-    you are shortcutting and the id you provided, will be returned, provided
-    other criteria don't conflict, and the id exists in the database.
-
-  * country; A two-character country-code.  If you do not specify this, but
-    specify C<hz> instead, bands from multiple countries may be returned.
-    If specified alone, all bands fron a country will be returned.
-
-  * hz; The frequency in Hz; we know the upper and lower frequency limits
-    of the bands, so this is a good critereon.
-
+	/**
+	 * Find a band id, which may be passed to <b>lookup</b>..
+	 * Zero is returned on failure to find such a band.
+	 *
+	 * The following criteria are recognized:
+	 *
+	 * id; you probably don't know this, but if you do, it's a shortcut.
+	 * This is provided to avoid special handling in client code.  Clearly
+	 * you are shortcutting and the id you provided, will be returned, provided
+	 * other criteria don't conflict, and the id exists in the database.
+	 *
+	 * country; A two-character country-code.  If you do not specify this, but
+	 * specify C<hz> instead, bands from multiple countries may be returned.
+	 * If specified alone, all bands from a country will be returned.
+	 *
+	 * hz; The frequency in Hz; we know the upper and lower frequency limits
+	 * of the bands, so this is a good critereon.
+	 */
 	public JSONObject userSearch(String methodName, Map<String, String> methodParams) {
-	
 		my ($self, %criteria) = @_;
 	my (@answer, $q, @additional);
 
