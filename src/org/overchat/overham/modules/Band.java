@@ -198,15 +198,16 @@ public class Band extends Base implements Module {
 		return output;
 	}
 
-	public JSONObject userValidate(String methodName, Map<String, String> methodParams) {
-		my ($self) = @_;
-	my ($ref, $isValid);
+	public JSONObject userValidate(JSONObject output, Map<String, String> methodParams) {
+		//my ($self) = @_;
+	//my ($ref, $isValid);
 
-	$self->logger->debug('Looking up id %u in bands table', $self->id);
-	$ref = $self->db->fetchOne('SELECT id FROM bands WHERE id = ?', $self->id);
+	//$self->logger->debug('Looking up id %u in bands table', $self->id);
+	//$ref = $self->db->fetchOne('SELECT id FROM bands WHERE id = ?', $self->id);
 
-	$self->logger->trace(Dumper $ref);
+	//$self->logger->trace(Dumper $ref);
 
-	return ($ref->{id}) ? (1) : (0);
+	//return ($ref->{id}) ? (1) : (0);
+		return output;
 	}
 }
