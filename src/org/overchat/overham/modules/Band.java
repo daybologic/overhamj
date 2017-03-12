@@ -69,7 +69,7 @@ public class Band extends Base implements Module {
 			return this.userLookup(jsonObject, requestParams);
 		} else if (methodName.equals("search")) {
 			return this.userSearch(jsonObject, requestParams);
-		} else if (methodName.equals("validate") {
+		} else if (methodName.equals("validate")) {
 			return this.userValidate(jsonObject, requestParams);
 		} else {
 			return this.noSuchCall(jsonObject);
@@ -166,15 +166,16 @@ public class Band extends Base implements Module {
 
 		if (methodParams.get("hz") != null) {
 			additional.add("l.upper >= ?");
-			boundParams.add(methodParams.get("upper"));
+			boundParams.add(methodParams.get("hz"));
 
 			additional.add("l.lower <= ?");
-			boundParams.add(methodParams.get("lower"));
+			boundParams.add(methodParams.get("hz"));
 		}
 
 		q.append(String.join(" AND ", additional));
 
 		try {
+			java.lang.System.out.println(q.toString());
 			ResultSet rs = this.owner.getHamDatabase().query(q.toString(), boundParams);
 			if (rs.next()) {
 				Map<String, String> data = new HashMap<String, String>(5);
