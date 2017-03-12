@@ -145,36 +145,57 @@ public class Band extends Base implements Module {
 	 * hz; The frequency in Hz; we know the upper and lower frequency limits
 	 * of the bands, so this is a good critereon.
 	 */
-	public JSONObject userSearch(String methodName, Map<String, String> methodParams) {
-		my ($self, %criteria) = @_;
-	my (@answer, $q, @additional);
+	public JSONObject userSearch(JSONObject output, Map<String, String> methodParams) {
+		List<String> additional = new ArrayList<String>();
+		List<String> boundParams = new ArrayList<String>();
+		StringBuilder q = new StringBuilder("SELECT b.id FROM bands b, bandLimits l WHERE b.bandLimit = l.id ");
 
-	$self->die('Must have db') unless ($self->db);
-
-	# FIXME: Secondary bindings don't work, evil bug somewhere, maybe in DB layer or lower-level DBD?
-	# TODO: Create a proper query builder
-	# TODO: Use bound params for security
-	$q = 'SELECT b.id FROM bands b, bandLimits l WHERE b.bandLimit = l.id ';
-	$q .= 'AND ' if ($criteria{id} or $criteria{country} or $criteria{hz});
-	if ($criteria{country}) {
-		push(@additional, "b.country = \'$criteria{country}\'");
-	}
-	if ($criteria{id}) {
-		push(@additional, "b.id = $criteria{id}");
-	}
-	if ($criteria{hz}) {
-		push(@additional, "l.upper >= $criteria{hz}");
-		push(@additional, "l.lower <= $criteria{hz}");
-	}
-
-	$q .= join(' AND ', @additional);
-	if (my $resultSet = $self->db->query($q)) {
-		while (my $result = $resultSet->subsequent()) {
-			push(@answer, $result->{id});
+		if (methodParams.get("id") != null || methodParams.get("hz") != null) {
+			q.append("AND ");
 		}
-	}
 
-	return @answer;
+		if (methodParams.get("country") != null) {
+			additional.add("b.country = ?");
+			boundParams.add(methodParams.get("country"));
+		}
+
+		if (methodParams.get("id") != null) {
+			additional.add("b.id = ?");
+			boundParams.add(methodParams.get("id"));
+		}
+
+		if (methodParams.get("hz") != null) {
+			additional.add("l.upper >= ?");
+			boundParams.add(methodParams.get("upper"));
+
+			additional.add("l.lower <= ?");
+			boundParams.add(methodParams.get("lower"));
+		}
+
+		q.append(String.join(" AND ", additional));
+
+		try {
+			ResultSet rs = this.owner.getHamDatabase().query(q.toString(), boundParams);
+			if (rs.next()) {
+				Map<String, String> data = new HashMap<String, String>(5);
+				data.put("id", rs.getString("id"));
+				data.put("country", rs.getString("country"));
+				data.put("name", rs.getString("name"));
+				data.put("lower", rs.getString("lower"));
+				data.put("upper", rs.getString("upper"));
+				output.accumulate("data", data);
+				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
+			} else {
+				output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
+			}
+		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		}
+
+		// FIXME: What about returning multiple band results, which can happen if country not specified
+		return output;
 	}
 
 	public JSONObject userValidate(String methodName, Map<String, String> methodParams) {
