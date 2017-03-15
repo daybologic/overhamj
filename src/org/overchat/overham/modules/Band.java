@@ -146,11 +146,12 @@ public class Band extends Base implements Module {
 	 * of the bands, so this is a good critereon.
 	 */
 	public JSONObject userSearch(JSONObject output, Map<String, String> methodParams) {
+		int rowCount = 0;
 		List<String> additional = new ArrayList<String>();
 		List<String> boundParams = new ArrayList<String>();
 		StringBuilder q = new StringBuilder("SELECT b.id FROM bands b, bandLimits l WHERE b.bandLimit = l.id ");
 
-		if (methodParams.get("id") != null || methodParams.get("hz") != null) {
+		if (methodParams.get("id") != null || methodParams.get("hz") != null || methodParams.get("country") != null) {
 			q.append("AND ");
 		}
 
@@ -177,17 +178,13 @@ public class Band extends Base implements Module {
 		try {
 			java.lang.System.out.println(q.toString());
 			ResultSet rs = this.owner.getHamDatabase().query(q.toString(), boundParams);
-			if (rs.next()) {
-				Map<String, String> data = new HashMap<String, String>(5);
-				data.put("id", rs.getString("id"));
-				data.put("country", rs.getString("country"));
-				data.put("name", rs.getString("name"));
-				data.put("lower", rs.getString("lower"));
-				data.put("upper", rs.getString("upper"));
+			while (rs.next()) {
+				Map<String, String> data = new HashMap<String, String>(1);
+				int id = rs.getInt("id");
+				data.put("id", new Integer(id).toString());
 				output.accumulate("data", data);
 				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
-			} else {
-				output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
+				rowCount++;
 			}
 		} catch (SQLException e) {
 			// TODO: Log error
@@ -195,6 +192,10 @@ public class Band extends Base implements Module {
 			return null;
 		}
 
+		if (rowCount == 0) {
+			java.lang.System.out.println("Row count is zero"); // Debug
+			output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
+		}
 		// FIXME: What about returning multiple band results, which can happen if country not specified
 		return output;
 	}
