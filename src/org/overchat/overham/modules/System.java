@@ -80,9 +80,24 @@ public class System extends Base implements Module {
 			return buildErrorForUser(output, ExitCodes.MISSING);
 		}
 
-		Integer errorOrdinal = Integer.parseInt(requestParams.get("id"));
+		Integer errorOrdinal;
+
+		try {
+			errorOrdinal = Integer.parseInt(requestParams.get("id"));
+		} catch (NumberFormatException e) {
+			// TODO: Log actual exception e, and what user sent us
+			return buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT);
+		}
+
 		Map<String, String> data = new HashMap<String, String>(3);
-		ExitCodes exitCode = ExitCodes.values()[errorOrdinal];
+		ExitCodes exitCode;
+
+		try {
+			exitCode = ExitCodes.values()[errorOrdinal];
+		} catch (ArrayIndexOutOfBoundsException e) {
+			// TODO: Log actual exception e, and what user sent us
+			return buildErrorForUser(output, ExitCodes.NOT_FOUND);
+		}
 
 		data.put("id", errorOrdinal.toString());
 		data.put("symbolic", exitCode.name());
