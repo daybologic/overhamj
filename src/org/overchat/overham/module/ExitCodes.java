@@ -133,4 +133,16 @@ public enum ExitCodes {
 			return "Not found";
 		}
 	},
+
+	/**
+	 * MALFORMED_ARGUMENT
+	 * One of the user-supplied arguments is in the wrong format.
+	 * For example, passing a String, where an Integer was expected
+	 */
+	MALFORMED_ARGUMENT { // 7
+		@Override
+		public String toString() {
+			return "Malformed argument";
+		}
+	},
 };
