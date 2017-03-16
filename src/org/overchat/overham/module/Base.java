@@ -87,7 +87,7 @@ public abstract class Base {
 	 */
 	protected JSONObject buildErrorForUser(JSONObject output, final ExitCodes exitCode) {
 		output.accumulate("error", exitCode.ordinal());
-		output.accumulate("errorEnglish", exitCode.toString());
+		output.accumulate("errorEnglish", exitCode.toString()); // TODO: Should we sack this off and make an error lookup via system?
 		return output;
 	}
 
