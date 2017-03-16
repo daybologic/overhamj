@@ -107,7 +107,7 @@ public class Band extends Base implements Module {
 		try {
 			ResultSet rs = this.owner.getHamDatabase().query(q, boundParams);
 			if (rs.next()) {
-				Map<String, String> data = new HashMap<String, String>(3);
+				Map<String, String> data = new HashMap<String, String>(5);
 				data.put("id", rs.getString("id"));
 				data.put("country", rs.getString("country"));
 				data.put("name", rs.getString("name"));
@@ -178,12 +178,13 @@ public class Band extends Base implements Module {
 		try {
 			java.lang.System.out.println(q.toString());
 			ResultSet rs = this.owner.getHamDatabase().query(q.toString(), boundParams);
+			List<Integer> idList = new ArrayList<Integer>(1);
 			while (rs.next()) {
-				Map<String, String> data = new HashMap<String, String>(1);
-				int id = rs.getInt("id");
-				data.put("id", new Integer(id).toString());
-				output.accumulate("data", data);
+				idList.add(rowCount++, rs.getInt("id"));
+
+				output.accumulate("data", idList);
 				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
+
 				rowCount++;
 			}
 		} catch (SQLException e) {
@@ -196,7 +197,7 @@ public class Band extends Base implements Module {
 			java.lang.System.out.println("Row count is zero"); // Debug
 			output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
 		}
-		// FIXME: What about returning multiple band results, which can happen if country not specified
+
 		return output;
 	}
 
