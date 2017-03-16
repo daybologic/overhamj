@@ -72,7 +72,7 @@ public class HamDatabase {
 	 * withdrawn in a later version, meaning you will need to subclass
 	 * TODO: Make protected
 	 */
-	public ResultSet query(final String query, final List<String> boundParams)
+	public ResultSet query(final String query, final List<Object> boundParams)
 			throws SQLException {
 
 		PreparedStatement statement = null;
@@ -87,8 +87,15 @@ public class HamDatabase {
 
 		if (boundParams != null) {
 			int paramPos = 0;
-			for (String boundParam : boundParams) {
-				statement.setString(++paramPos, boundParam);
+			for (Object boundParam : boundParams) {
+				if (boundParam instanceof String) {
+					statement.setString(++paramPos, (String)boundParam);
+				} else if (boundParam instanceof Integer) {
+					statement.setInt(++paramPos, (Integer)boundParam);
+				} else {
+					throw new SQLException("Must pass String or Integer not " + boundParam.getClass().getSimpleName());
+				}
+
 				java.lang.System.out.println(String.format(
 					"Bound %d: %s",
 					paramPos,

@@ -90,11 +90,11 @@ public class Band extends Base implements Module {
 	 * therefore call the C<search> method first.
 	 */
 	public JSONObject userLookup(JSONObject output, Map<String, String> methodParams) {
-		List<String> boundParams;
+		List<Object> boundParams;
 
 		if (methodParams.get("id") != null && !methodParams.get("id").isEmpty()) {
-			boundParams = new ArrayList<String>(1);
-			boundParams.add(methodParams.get("id"));
+			boundParams = new ArrayList<Object>(1);
+			boundParams.add(Integer.parseInt(methodParams.get("id")));
 		} else {
 			output = this.buildErrorForUser(output, ExitCodes.MISSING);
 			return output;
@@ -148,7 +148,7 @@ public class Band extends Base implements Module {
 	public JSONObject userSearch(JSONObject output, Map<String, String> methodParams) {
 		int rowCount = 0;
 		List<String> additional = new ArrayList<String>();
-		List<String> boundParams = new ArrayList<String>();
+		List<Object> boundParams = new ArrayList<Object>(3);
 		StringBuilder q = new StringBuilder("SELECT b.id FROM bands b, bandLimits l WHERE b.bandLimit = l.id ");
 
 		if (!methodParams.isEmpty()) {
@@ -162,15 +162,15 @@ public class Band extends Base implements Module {
 
 		if (methodParams.get("id") != null) {
 			additional.add("b.id = ?");
-			boundParams.add(methodParams.get("id"));
+			boundParams.add(Integer.parseInt(methodParams.get("id")));
 		}
 
 		if (methodParams.get("hz") != null) {
 			additional.add("l.upper >= ?");
-			boundParams.add(methodParams.get("hz"));
+			boundParams.add(Integer.parseInt(methodParams.get("hz")));
 
 			additional.add("l.lower <= ?");
-			boundParams.add(methodParams.get("hz"));
+			boundParams.add(Integer.parseInt(methodParams.get("hz")));
 		}
 
 		q.append(String.join(" AND ", additional));
