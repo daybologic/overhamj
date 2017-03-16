@@ -81,8 +81,14 @@ public class System extends Base implements Module {
 		}
 
 		Integer errorOrdinal = Integer.parseInt(requestParams.get("id"));
+		Map<String, String> data = new HashMap<String, String>(3);
 		ExitCodes exitCode = ExitCodes.values()[errorOrdinal];
-		output.accumulate("data", exitCode);
+
+		data.put("id", errorOrdinal.toString());
+		data.put("symbolic", exitCode.name());
+		data.put("message", exitCode.toString());
+
+		output.accumulate("data", data);
 		return buildErrorForUser(output, ExitCodes.SUCCESS);
 	}
 
