@@ -69,8 +69,6 @@ public class Band extends Base implements Module {
 			return this.userLookup(jsonObject, requestParams);
 		} else if (methodName.equals("search")) {
 			return this.userSearch(jsonObject, requestParams);
-		} else if (methodName.equals("validate")) {
-			return this.userValidate(jsonObject, requestParams);
 		} else {
 			return this.noSuchCall(jsonObject);
 		}
@@ -81,7 +79,6 @@ public class Band extends Base implements Module {
 		super.init(server);
 		this.userMethodMap.put("lookup", null);
 		this.userMethodMap.put("search", null);
-		this.userMethodMap.put("validate", null);
 	}
 
 	/**
@@ -198,19 +195,6 @@ public class Band extends Base implements Module {
 			output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
 		}
 
-		return output;
-	}
-
-	public JSONObject userValidate(JSONObject output, Map<String, String> methodParams) {
-		//my ($self) = @_;
-	//my ($ref, $isValid);
-
-	//$self->logger->debug('Looking up id %u in bands table', $self->id);
-	//$ref = $self->db->fetchOne('SELECT id FROM bands WHERE id = ?', $self->id);
-
-	//$self->logger->trace(Dumper $ref);
-
-	//return ($ref->{id}) ? (1) : (0);
 		return output;
 	}
 }
