@@ -151,7 +151,7 @@ public class Band extends Base implements Module {
 		List<String> boundParams = new ArrayList<String>();
 		StringBuilder q = new StringBuilder("SELECT b.id FROM bands b, bandLimits l WHERE b.bandLimit = l.id ");
 
-		if (methodParams.get("id") != null || methodParams.get("hz") != null || methodParams.get("country") != null) {
+		if (!methodParams.isEmpty()) {
 			q.append("AND ");
 		}
 
