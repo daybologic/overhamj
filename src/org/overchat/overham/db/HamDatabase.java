@@ -54,15 +54,19 @@ public class HamDatabase {
 	 * Not for direct use outside of the class.
 	 */
 	private Connection connection = null;
-
-	//
-	ResultSet resultSet = null;
-	Statement statement = null;
+	private int callCount = 0;
 
 	private Connection connect() throws SQLException, ClassNotFoundException {
+		callCount++;
+		if (this.connection != null && 0 == (callCount % 100)) {
+			this.connection.close();
+			this.connection = null;
+		}
+
 		Class.forName("org.sqlite.JDBC");
-		if (this.connection == null)
+		if (null == this.connection) {
 			this.connection = DriverManager.getConnection("jdbc:sqlite:HamDatabase.db");
+		}
 
 		return this.connection;
 	}
