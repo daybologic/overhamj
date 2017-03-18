@@ -101,8 +101,7 @@ public class Band extends Base implements Module {
 		    + "FROM bandNames n, bands b, bandLimits l "
 		    + "WHERE b.bandLimit=l.id AND b.bandName=n.id AND b.id = ? LIMIT 1";
 
-		try {
-			ResultSet rs = this.owner.getHamDatabase().query(q, boundParams);
+		try (ResultSet rs = this.owner.getHamDatabase().query(q, boundParams)) {
 			if (rs.next()) {
 				Map<String, String> data = new HashMap<String, String>(5);
 				data.put("id", rs.getString("id"));
@@ -171,10 +170,9 @@ public class Band extends Base implements Module {
 		}
 
 		q.append(String.join(" AND ", additional));
+		java.lang.System.out.println(q.toString());
 
-		try {
-			java.lang.System.out.println(q.toString());
-			ResultSet rs = this.owner.getHamDatabase().query(q.toString(), boundParams);
+		try (ResultSet rs = this.owner.getHamDatabase().query(q.toString(), boundParams)) {
 			List<Integer> idList = new ArrayList<Integer>(1);
 			while (rs.next()) {
 				idList.add(rowCount++, rs.getInt("id"));
