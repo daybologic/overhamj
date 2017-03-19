@@ -123,6 +123,11 @@ public class Server {
 		ClassLoader loader = this.getClass().getClassLoader();
 		URL path = loader.getResource("org/overchat/overham/modules");
 
+		java.lang.System.out.println(String.format(
+			"Looking in '%s' for modules",
+			path.getPath()
+		));
+
 		File[] files = new File(path.getPath()).listFiles();
 		if (files != null) {
 			for (File file : files) {
