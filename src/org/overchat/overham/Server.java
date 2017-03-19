@@ -119,7 +119,7 @@ public class Server {
 
 	public List<String> modules() {
 		List<String> modules = new ArrayList<String>();
-		final String path = "bin/org/overchat/overham/modules/";
+		final String path = "target/classes/org/overchat/overham/modules/";
 
 		File[] files = new File(path).listFiles();
 		if (files != null) {
@@ -131,6 +131,9 @@ public class Server {
 				modules.add(fileNameWithOutPath);
 			}
 		}
+		java.lang.System.out.println(String.format(
+			"There are %d modules in the system", modules.size()
+		));
 		return modules;
 	}
 
