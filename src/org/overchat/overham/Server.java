@@ -128,7 +128,7 @@ public class Server {
 	public List<String> modules() {
 		List<String> modules = new ArrayList<String>();
 		Reflections reflections = new Reflections("org.overchat.overham.modules", new ResourcesScanner());
-		Set<String> paths = reflections.getResources(Pattern.compile("^[A-Z]{1}[a-z]*\\.class$"));
+		Set<String> paths = reflections.getResources(Pattern.compile("^[A-Z]{1}[A-Za-z]*\\.class$"));
 
 		for (String path : paths) {
 			int count = StringUtils.countMatches(path, "/");
