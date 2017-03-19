@@ -145,11 +145,11 @@ public class Server {
 
 	public void init() {
 		List<String> modules = this.modules();
-		for (String moduleName : modules) { // First letter is uppercase
+		for (final String moduleName : modules) { // First letter is uppercase
 			Module module = this.moduleLookup(moduleName);
 			if (module == null) continue;
 			List<String> methods = module.calls();
-			for (String methodName : methods) {
+			for (final String methodName : methods) {
 				String routePath = buildRoutePath(moduleName, methodName);
 				java.lang.System.out.println("Created route path: " + routePath);
 				get(
