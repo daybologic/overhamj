@@ -33,6 +33,7 @@
 package org.overchat.overham;
 
 import java.io.File;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -119,9 +120,10 @@ public class Server {
 
 	public List<String> modules() {
 		List<String> modules = new ArrayList<String>();
-		final String path = "target/classes/org/overchat/overham/modules/";
+		ClassLoader loader = this.getClass().getClassLoader();
+		URL path = loader.getResource("org/overchat/overham/modules");
 
-		File[] files = new File(path).listFiles();
+		File[] files = new File(path.getPath()).listFiles();
 		if (files != null) {
 			for (File file : files) {
 				if (!file.isFile()) { continue; }
