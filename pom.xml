@@ -73,6 +73,7 @@
 				<configuration>
 					<archive>
 						<manifest>
+							<classpathPrefix>/usr/lib/overham</classpathPrefix>
 							<addClasspath>true</addClasspath>
 							<mainClass>org.overchat.overham.Main</mainClass>
 						</manifest>
