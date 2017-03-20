@@ -39,11 +39,14 @@
 package org.overchat.overham.modules;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import org.apache.commons.io.IOUtils;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
@@ -104,14 +107,16 @@ public class Index extends Base implements Module {
 	}
 
 	private String readIndex() {
-		String contents = null;
+		String contents = "";
 
 		try {
-			contents = new String(Files.readAllBytes(Paths.get("src/main/resources/index.html")));
+			InputStream is = getClass().getClassLoader().getResourceAsStream("index.html");
+			contents = IOUtils.toString(is, "UTF-8");
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+
 		return contents;
 	}
 }
