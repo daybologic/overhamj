@@ -109,7 +109,7 @@ public class Index extends Base implements Module {
 
 		try {
 			byte[] buffer = new byte[128];
-			InputStream is = getClass().getClassLoader().getResourceAsStream("src/main/resources/index.html");
+			InputStream is = getClass().getClassLoader().getResourceAsStream("index.html");
 			while (is.read(buffer, 0, 128) != -1) {
 				for(byte b : buffer) {
 					contents.append(b);
