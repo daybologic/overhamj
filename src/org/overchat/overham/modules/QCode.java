@@ -207,19 +207,23 @@ public class QCode extends Base implements Module {
 	}
 
 	public JSONObject userLookup(JSONObject output, Map<String, String> methodParams) {
-		List<String> boundParams;
+		List<Object> boundParams;
 		String code = this.detaintAndResolve(methodParams.get("code"));
 
 		if (code == null) {
 			output = this.buildErrorForUser(output, ExitCodes.MISSING);
 			return output;
 		} else {
-			boundParams = new ArrayList<String>(1);
+			boundParams = new ArrayList<Object>(1);
 			boundParams.add(code);
 		}
 
-		try {
-			ResultSet rs = this.owner.getHamDatabase().query("SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?", boundParams);
+		try (
+			ResultSet rs = this.owner.getHamDatabase().query(
+				"SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?",
+				boundParams
+			)
+		) {
 			if (rs.next()) {
 				Map<String, String> data = new HashMap<String, String>(3);
 				data.put("tx", rs.getString("meaningTx"));
