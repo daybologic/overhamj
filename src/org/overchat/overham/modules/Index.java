@@ -46,6 +46,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.io.IOUtils;
+
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
@@ -105,20 +107,16 @@ public class Index extends Base implements Module {
 	}
 
 	private String readIndex() {
-		StringBuilder contents = new StringBuilder();
+		String contents = "";
 
 		try {
-			byte[] buffer = new byte[128];
 			InputStream is = getClass().getClassLoader().getResourceAsStream("index.html");
-			while (is.read(buffer, 0, 128) != -1) {
-				for(byte b : buffer) {
-					contents.append(b);
-				}
-			}
+			contents = IOUtils.toString(is, "UTF-8");
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		return contents.toString();
+
+		return contents;
 	}
 }
