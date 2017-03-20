@@ -65,7 +65,8 @@ public class HamDatabase {
 
 		Class.forName("org.sqlite.JDBC");
 		if (null == this.connection) {
-			this.connection = DriverManager.getConnection("jdbc:sqlite:HamDatabase.db");
+			this.connection = DriverManager.getConnection("jdbc:sqlite::resource:" +
+			    getClass().getResource("/HamDatabase.db"));
 		}
 
 		return this.connection;

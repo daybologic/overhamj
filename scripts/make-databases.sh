@@ -35,7 +35,7 @@ echo $SQL
 DB=`dirname $SQL`
 echo $DB
 
-DBFILE="$DB/HamDatabase.db"
+DBFILE="$DB/src/main/resources/HamDatabase.db"
 echo "Writing $DBFILE"
 
 rm -f -v $DBFILE
