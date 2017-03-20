@@ -67,7 +67,7 @@ public class HamDatabase {
 		if (null == this.connection) {
 			String resourceName;
 			String dbName = "HamDatabase.db";
-			String filePath = "target/classes/" + dbName;
+			String filePath = "src/main/resources/" + dbName;
 			File varTmpDir = new File(filePath);
 			boolean exists = varTmpDir.exists();
 			
