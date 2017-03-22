@@ -17,5 +17,6 @@ Depends: ${shlibs:Depends},
  ${misc:Depends},
  java8-runtime,
  binfmt-support,
-Description: TODO.
- FIXME
+Description: OverHam amateur radio serices
+ Java-based REST server based on Spark.
+ Provides services to the amateur radio community.
