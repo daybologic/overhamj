@@ -97,7 +97,7 @@ public class Legacy extends Base implements Module {
 		}
 
 		StringBuilder url = new StringBuilder(String.format(
-			"http://hood.daybologic.co.uk/v1/%s/%s",
+			"http://api.overham.overchat.org/v1/%s/%s",
 			moduleName,
 			methodName
 		));
