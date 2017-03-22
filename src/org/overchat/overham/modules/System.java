@@ -40,6 +40,7 @@ import net.sf.json.*;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 
 /**
@@ -74,6 +75,38 @@ public class System extends Base implements Module {
 		return output;
 	}
 
+	protected JSONObject userError(JSONObject output, Map<String, String> requestParams) {
+		if (!requestParams.containsKey("id")) {
+			return buildErrorForUser(output, ExitCodes.MISSING);
+		}
+
+		Integer errorOrdinal;
+
+		try {
+			errorOrdinal = Integer.parseInt(requestParams.get("id"));
+		} catch (NumberFormatException e) {
+			// TODO: Log actual exception e, and what user sent us
+			return buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT);
+		}
+
+		Map<String, String> data = new HashMap<String, String>(3);
+		ExitCodes exitCode;
+
+		try {
+			exitCode = ExitCodes.values()[errorOrdinal];
+		} catch (ArrayIndexOutOfBoundsException e) {
+			// TODO: Log actual exception e, and what user sent us
+			return buildErrorForUser(output, ExitCodes.NOT_FOUND);
+		}
+
+		data.put("id", errorOrdinal.toString());
+		data.put("symbolic", exitCode.name());
+		data.put("message", exitCode.toString());
+
+		output.accumulate("data", data);
+		return buildErrorForUser(output, ExitCodes.SUCCESS);
+	}
+
 	protected JSONObject userModules(JSONObject output) {
 		List<String> modules = this.modules();
 		output.accumulate("data", modules);
@@ -87,6 +120,8 @@ public class System extends Base implements Module {
 			return this.userUptime(jsonObject);
 		} else if (methodName.equals("modules")) {
 			return this.userModules(jsonObject);
+		} else if (methodName.equals("error")) {
+			return this.userError(jsonObject, requestParams);
 		} else {
 			return this.noSuchCall(jsonObject);
 		}
@@ -97,5 +132,6 @@ public class System extends Base implements Module {
 		super.init(server);
 		this.userMethodMap.put("modules", null);
 		this.userMethodMap.put("uptime", null);
+		this.userMethodMap.put("error", null);
 	}
 }

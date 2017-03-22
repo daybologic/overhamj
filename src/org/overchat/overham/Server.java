@@ -32,19 +32,27 @@
 
 package org.overchat.overham;
 
-import java.io.File;
+import static spark.Spark.get;
+
+import java.io.IOException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
-import static spark.Spark.*;
-
-import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.lang.StringUtils;
 import org.overchat.overham.db.HamDatabase;
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
+import org.reflections.Reflections;
+import org.reflections.scanners.ResourcesScanner;
+
+import com.google.common.io.Files;
+import com.google.common.io.Resources;
 
 import spark.Request;
 import spark.Response;
@@ -119,18 +127,27 @@ public class Server {
 
 	public List<String> modules() {
 		List<String> modules = new ArrayList<String>();
-		final String path = "bin/org/overchat/overham/modules/";
+		Reflections reflections = new Reflections("org.overchat.overham.modules", new ResourcesScanner());
+		Set<String> paths = reflections.getResources(Pattern.compile("^[A-Z]{1}[A-Za-z]*\\.class$"));
 
-		File[] files = new File(path).listFiles();
-		if (files != null) {
-			for (File file : files) {
-				if (!file.isFile()) { continue; }
-				if (!file.toString().endsWith(".class")) { continue; }
-				String fileNameWithOutExt = FilenameUtils.removeExtension(file.toString());
-				String fileNameWithOutPath = FilenameUtils.getBaseName(fileNameWithOutExt);
-				modules.add(fileNameWithOutPath);
+		for (String path : paths) {
+			int count = StringUtils.countMatches(path, "/");
+			if (count != 4) continue;
+			String moduleName = Files.getNameWithoutExtension(path);
+			URL resource = getClass().getClassLoader().getResource(path);
+			try {
+				String text = Resources.toString(resource, StandardCharsets.UTF_8);
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
 			}
+			modules.add(moduleName);
+			java.lang.System.out.println("Module: " + moduleName);
 		}
+
+		java.lang.System.out.println(String.format(
+			"There are %d modules in the system", modules.size()
+		));
 		return modules;
 	}
 
@@ -145,11 +162,11 @@ public class Server {
 
 	public void init() {
 		List<String> modules = this.modules();
-		for (String moduleName : modules) { // First letter is uppercase
+		for (final String moduleName : modules) { // First letter is uppercase
 			Module module = this.moduleLookup(moduleName);
 			if (module == null) continue;
 			List<String> methods = module.calls();
-			for (String methodName : methods) {
+			for (final String methodName : methods) {
 				String routePath = buildRoutePath(moduleName, methodName);
 				java.lang.System.out.println("Created route path: " + routePath);
 				get(

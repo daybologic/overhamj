@@ -3,9 +3,9 @@
 include /usr/share/cdbs/1/rules/debhelper.mk
 include /usr/share/cdbs/1/class/javahelper.mk
 
-export DH_VERBOSE=1
+export DH_VERBOSE=0
 export JAVA_HOME=$(readlink -f /usr/bin/javac | sed "s:/bin/javac::")
 
 %:
-	#dh $@ --with javahelper
-	mvn clean install -Dmaven.repo.local=/tmp/.m2
+	$(SHELL) scripts/make-databases.sh
+	mvn -q clean install -Dmaven.repo.local=/tmp/.m2
