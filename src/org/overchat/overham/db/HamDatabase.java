@@ -32,12 +32,12 @@
 
 package org.overchat.overham.db;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 
 /**
@@ -65,8 +65,19 @@ public class HamDatabase {
 
 		Class.forName("org.sqlite.JDBC");
 		if (null == this.connection) {
-			this.connection = DriverManager.getConnection("jdbc:sqlite::resource:" +
-			    getClass().getResource("/HamDatabase.db"));
+			String resourceName;
+			String dbName = "HamDatabase.db";
+			String filePath = "src/main/resources/" + dbName;
+			File varTmpDir = new File(filePath);
+			boolean exists = varTmpDir.exists();
+			
+			if (exists) {
+				resourceName = filePath;
+			} else {
+				resourceName = ":resource:" + getClass().getResource("/"+dbName);
+			}
+
+			this.connection = DriverManager.getConnection("jdbc:sqlite:" + resourceName);
 		}
 
 		return this.connection;

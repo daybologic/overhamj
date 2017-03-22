@@ -38,7 +38,7 @@ INSERT INTO qcodes VALUES('RW', 0, 'Shall I inform ... that you are calling him 
 INSERT INTO qcodes VALUES('RQ', 0, 'Shall I send faster?', 'Send faster (... wpm)');
 INSERT INTO qcodes VALUES('UC', 0, 'What is the number (or other indication) of the last message you received from me (or from ... (call sign))?', 'The number (or other indication) of the last message I received from you (or from ... (call sign)) is ...');
 INSERT INTO qcodes VALUES('TH', 0, 'What is your position in latitude and longitude (or according to any other indication)?', 'My position is ... latitude...longitude');
-INSERT INTO qcodes VALUES('RN', 0, 'Are you troubled by static?', 'I am troubled by static.');
+INSERT INTO qcodes VALUES('RN', 0, 'Are you troubled by (natural) static?', 'I am troubled by (natural) static.');
 INSERT INTO qcodes VALUES('RG', 0, 'Will you tell me my exact frequency (or that of ...)?', 'Your exact frequency (or that of ... ) is ... kHz (or MHz).');
 INSERT INTO qcodes VALUES('UD', 0, 'Have you received the urgency signal sent by ... (call sign of mobile station)?', 'I have received the urgency signal sent by ... (call sign of mobile station) at ... hours.');
 INSERT INTO qcodes VALUES('RZ', 0, 'Who is calling me?', 'You are being called by ... on ... kHz (or MHz)');
@@ -62,7 +62,7 @@ INSERT INTO qcodes VALUES('RT', 0, 'Shall I cease or suspend operation?/ shutoff
 INSERT INTO qcodes VALUES('SL', 0, 'Can you acknowledge receipt?', 'I am acknowledging receipt.');
 INSERT INTO qcodes VALUES('SB', 0, 'Are my signals fading?', 'Your signals are fading.');
 INSERT INTO qcodes VALUES('TC', 0, 'How many telegrams (messages) have you to send?', 'I have ... telegrams (messages) for you (or for ...).');
-INSERT INTO qcodes VALUES('RM', 0, 'Do you have interference?', 'I have interference.');
+INSERT INTO qcodes VALUES('RM', 0, 'Do you have (man-made) interference?', 'I have (man-made) interference.');
 INSERT INTO qcodes VALUES('RL', 0, 'Are you busy?', 'I am busy. (or I am busy with ... ) Please do not interfere.');
 INSERT INTO qcodes VALUES('SY', 0, 'Shall I change to transmission on another frequency?', 'Change to transmission on another frequency (or on ... kHz (or MHz)).');
 INSERT INTO qcodes VALUES('SM', 0, 'Shall I repeat the last telegram (message) which I sent you, or some previous telegram (message)?', 'Repeat the last telegram (message) which you sent me (or telegram(s) (message(s)) numbers(s) ...).');
