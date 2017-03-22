@@ -1,0 +1,2 @@
+target/*.jar usr/bin/
+target/dependency/*.jar usr/lib/overham/

@@ -1,0 +1,14 @@
+overhamj (2.0.0) stable; urgency=low
+
+  * Added Band module
+  * First API announcement
+  * Full migration to Maven
+  * Added error lookup call to System
+
+ -- Duncan Ross Palmer <palmer@overchat.org>  Wed, 22 Mar 2017 08:21:42 +0000
+
+overhamj (0.1.0) stable; urgency=low
+
+  * Experimental
+
+ -- Duncan Ross Palmer <palmer@overchat.org>  Sat, 25 Feb 2017 04:27:43 +0000

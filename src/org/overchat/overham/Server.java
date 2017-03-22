@@ -1,25 +1,191 @@
-/**
- * 
+/*
+ * OverHam; An object-orientated ham radio math and tool library
+ * Copyright (c) 2015-2017, Duncan Ross Palmer (2E0EOL),
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ *     * Redistributions of source code must retain the above copyright notice,
+ *       this list of conditions and the following disclaimer.
+ *
+ *     * Redistributions in binary form must reproduce the above copyright
+ *       notice, this list of conditions and the following disclaimer in the
+ *       documentation and/or other materials provided with the distribution.
+ *
+ *     * Neither the name of the Daybo Logic nor the names of its contributors
+ *       may be used to endorse or promote products derived from this software
+ *       without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
  */
+
 package org.overchat.overham;
 
-import org.overchat.overham.module.Dummy;
+import static spark.Spark.get;
+
+import java.io.IOException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+import org.apache.commons.lang.StringUtils;
+import org.overchat.overham.db.HamDatabase;
+import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
+import org.reflections.Reflections;
+import org.reflections.scanners.ResourcesScanner;
+
+import com.google.common.io.Files;
+import com.google.common.io.Resources;
+
+import spark.Request;
+import spark.Response;
+import spark.Route;
 
 /**
- * @author david.palmer
+ * @author duncan.palmer
  *
  */
 public class Server {
+
+	Loader classLoader;
+	final private long startTime;
+	private HamDatabase hamDatabase;
 
 	/**
 	 * 
 	 */
 	public Server() {
 		// TODO Auto-generated constructor stub
+		this.classLoader = new Loader(classLoader);
+		Thread.currentThread().setContextClassLoader(classLoader);
+		this.startTime = java.lang.System.currentTimeMillis();
+		this.hamDatabase = new HamDatabase();
 	}
 
 	public Module moduleLookup(final String name) {
-		return new Dummy();
+		Class<?> moduleClass = null;
+		Module module = null;
+
+		try {
+			moduleClass = classLoader.loadClass("org.overchat.overham.modules." + name);
+		} catch (ClassNotFoundException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+
+		try {
+			module = (Module) moduleClass.newInstance();
+		} catch (InstantiationException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IllegalAccessException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+		if (module != null) {
+			module.init(this);
+		}
+
+		return module;
+	}
+
+	/**
+	 * Primarily of importance to the System module's uptime
+	 * function.  Any module is allowed to query when the server started.
+	 * The result is the value of java.lang.System.currentTimeMillis() as
+	 * it was when the Server was created.
+	 */
+	public long getStartTime() {
+		return this.startTime;
+	}
+
+	/**
+	 * Returns a handle to the database object.  All modules may interrogate this
+	 * database.
+	 */
+	public HamDatabase getHamDatabase() {
+		return this.hamDatabase;
+	}
+
+	public List<String> modules() {
+		List<String> modules = new ArrayList<String>();
+		Reflections reflections = new Reflections("org.overchat.overham.modules", new ResourcesScanner());
+		Set<String> paths = reflections.getResources(Pattern.compile("^[A-Z]{1}[A-Za-z]*\\.class$"));
+
+		for (String path : paths) {
+			int count = StringUtils.countMatches(path, "/");
+			if (count != 4) continue;
+			String moduleName = Files.getNameWithoutExtension(path);
+			URL resource = getClass().getClassLoader().getResource(path);
+			try {
+				String text = Resources.toString(resource, StandardCharsets.UTF_8);
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			modules.add(moduleName);
+			java.lang.System.out.println("Module: " + moduleName);
+		}
+
+		java.lang.System.out.println(String.format(
+			"There are %d modules in the system", modules.size()
+		));
+		return modules;
+	}
+
+	public String buildRoutePath(final String moduleName, final String methodName) {
+		StringBuilder sb = new StringBuilder(moduleName.toLowerCase());
+		if (methodName.length() > 0) {
+			sb.append("/");
+			sb.append(methodName);
+		}
+		return sb.toString();
+	}
+
+	public void init() {
+		List<String> modules = this.modules();
+		for (final String moduleName : modules) { // First letter is uppercase
+			Module module = this.moduleLookup(moduleName);
+			if (module == null) continue;
+			List<String> methods = module.calls();
+			for (final String methodName : methods) {
+				String routePath = buildRoutePath(moduleName, methodName);
+				java.lang.System.out.println("Created route path: " + routePath);
+				get(
+					routePath,
+					"application/json",
+					new Route() {
+						@Override
+						public Object handle(Request request, Response response) {
+							Map<String, String> requestParams = new HashMap<String, String>();
+							Set<String> argNames = request.queryParams();
+							for (String argName : argNames) {
+								requestParams.put(argName, request.queryParams(argName));
+							}
+							//
+							return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
+						}
+					}
+				);
+			}
+		}
 	}
 }

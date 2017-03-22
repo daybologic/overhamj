@@ -1,0 +1,11 @@
+#!/usr/bin/make -f
+
+include /usr/share/cdbs/1/rules/debhelper.mk
+include /usr/share/cdbs/1/class/javahelper.mk
+
+export DH_VERBOSE=0
+export JAVA_HOME=$(readlink -f /usr/bin/javac | sed "s:/bin/javac::")
+
+%:
+	$(SHELL) scripts/make-databases.sh
+	mvn -q clean install -Dmaven.repo.local=/tmp/.m2
