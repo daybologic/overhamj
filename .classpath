@@ -29,6 +29,7 @@
 	<classpathentry kind="lib" path="target/dependency/commons-beanutils-1.8.0.jar"/>
 	<classpathentry kind="lib" path="target/dependency/sqlite-jdbc-3.7.2.jar"/>
 	<classpathentry kind="lib" path="target/dependency/reflections-0.9.11.jar"/>
+	<classpathentry kind="lib" path="target/dependency/guava-21.0.jar"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.junit.JUNIT_CONTAINER/4"/>
 	<classpathentry kind="con" path="org.eclipse.m2e.MAVEN2_CLASSPATH_CONTAINER">
 		<attributes>
