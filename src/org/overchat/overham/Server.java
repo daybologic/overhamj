@@ -136,7 +136,7 @@ public class Server {
 			String moduleName = Files.getNameWithoutExtension(path);
 			URL resource = getClass().getClassLoader().getResource(path);
 			try {
-				String text = Resources.toString(resource, StandardCharsets.UTF_8);
+				Resources.toString(resource, StandardCharsets.UTF_8);
 			} catch (IOException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
