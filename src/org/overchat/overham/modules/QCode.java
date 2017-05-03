@@ -246,15 +246,14 @@ public class QCode extends Base implements Module {
 	}
 
 	public JSONObject userDump(JSONObject output) {
+		List<String> dump = new ArrayList<String>();
 		try (
 			ResultSet rs = this.owner.getHamDatabase().query(
 				"SELECT code FROM qcodes"
 			)
 		) {
-			List<String> dump = new ArrayList<String>();
 			while (rs.next()) {
-				output.accumulate("data", dump);
-				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
+				dump.add("Q" + rs.getString("code"));
 			}
 		} catch (SQLException e) {
 			// TODO: Log error
@@ -262,6 +261,8 @@ public class QCode extends Base implements Module {
 			return null;
 		}
 
+		output.accumulate("data", dump);
+		output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
 		return output;
 	}
 
