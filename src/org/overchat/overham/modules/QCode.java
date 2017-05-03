@@ -167,6 +167,8 @@ public class QCode extends Base implements Module {
 			return userAuthority(jsonObject, methodParams);
 		} else if (methodName.equals("lookup")) {
 			return userLookup(jsonObject, methodParams);
+		} else if (methodName.equals("dump")) {
+			return userDump(jsonObject);
 		}
 		return null;
 	}
@@ -243,11 +245,32 @@ public class QCode extends Base implements Module {
 		return output;
 	}
 
+	public JSONObject userDump(JSONObject output) {
+		try (
+			ResultSet rs = this.owner.getHamDatabase().query(
+				"SELECT code FROM qcodes"
+			)
+		) {
+			List<String> dump = new ArrayList<String>();
+			while (rs.next()) {
+				output.accumulate("data", dump);
+				output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
+			}
+		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		}
+
+		return output;
+	}
+
 	@Override
 	public void init(Server server) {
 		super.init(server);
 		this.userMethodMap.put("validate", null);
 		this.userMethodMap.put("authority", null);
 		this.userMethodMap.put("lookup", null);
+		this.userMethodMap.put("dump", null);
 	}
 }
