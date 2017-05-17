@@ -64,7 +64,7 @@ public class Loader extends ClassLoader {
 	protected Class<?> findClass(String name) throws ClassNotFoundException {
 		// load from parent
 		java.lang.System.out.println("findClass " + name);
-		String urlName = name.replace('.', '/');
+
 		Class<?> result = findLoadedClass(name);
 		if (result != null) {
 			return result;
