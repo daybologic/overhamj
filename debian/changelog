@@ -1,3 +1,11 @@
+overhamj (2.0.2) stable; urgency=low
+
+  * Fix all known warnings
+  * Use regex to avoid test classes being returned by the system/modules call
+    (local source trees only).
+
+ -- Duncan Ross Palmer <palmer@overchat.org>  Wed, 17 May 2017 19:13:39 +0100
+
 overhamj (2.0.1) stable; urgency=low
 
   * Fix missing com.google.guava dependency

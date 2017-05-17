@@ -4,7 +4,7 @@
 	<groupId>org.overchat.overham</groupId>
 	<artifactId>overhamj</artifactId>
 	<packaging>jar</packaging>
-	<version>2.0.1</version>
+	<version>2.0.2</version>
 	<name>overhamj</name>
 	<url>http://maven.apache.org</url>
 	<dependencies>
@@ -107,10 +107,10 @@
 			<plugin>
 				<groupId>org.overchat</groupId>
 				<artifactId>debian-maven-plugin</artifactId>
-				<version>2.0.1</version>
+				<version>2.0.2</version>
 				<configuration>
 					<options>
-						<version>2.0.1</version>
+						<version>2.0.2</version>
 						<maintainer>${env.DEBFULLNAME} &lt;${env.DEBEMAIL}&gt;</maintainer>
 						<homepage>https://www.facebook.com/groups/overham/</homepage>
 						<description>Amateur Radio Library</description>
