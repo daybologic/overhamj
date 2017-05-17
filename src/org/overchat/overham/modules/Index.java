@@ -40,14 +40,11 @@ package org.overchat.overham.modules;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.io.IOUtils;
-
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
