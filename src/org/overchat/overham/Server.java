@@ -42,6 +42,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang.StringUtils;
@@ -127,16 +128,26 @@ public class Server {
 
 	public List<String> modules() {
 		List<String> modules = new ArrayList<String>();
+		final String testClassPatternString = "Test\\.class$";
+		Pattern testClassPattern = Pattern.compile(testClassPatternString);
 		Reflections reflections = new Reflections("org.overchat.overham.modules", new ResourcesScanner());
 		Set<String> paths = reflections.getResources(Pattern.compile("^[A-Z]{1}[A-Za-z]*\\.class$"));
 
 		for (String path : paths) {
-			int count = StringUtils.countMatches(path, "/");
+			int count;
+
+			Matcher testClassMatcher = testClassPattern.matcher(path);
+			if (testClassMatcher.find()) {
+				// If it matches the test pattern, it can't be legit
+				continue;
+			}
+
+			count = StringUtils.countMatches(path, "/");
 			if (count != 4) continue;
 			String moduleName = Files.getNameWithoutExtension(path);
 			URL resource = getClass().getClassLoader().getResource(path);
 			try {
-				String text = Resources.toString(resource, StandardCharsets.UTF_8);
+				Resources.toString(resource, StandardCharsets.UTF_8);
 			} catch (IOException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();

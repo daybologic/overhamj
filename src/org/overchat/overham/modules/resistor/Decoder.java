@@ -43,15 +43,15 @@ package org.overchat.overham.modules.resistor;
 public class Decoder {
 	public Float valueFromCode(final ColorCode code) throws IllegalResistorException {
 		Float ohmValue = new Float(0);
-		Integer multiplierPos = new Integer(0); // Position of the multiplier band (relative to zero)
+		//Integer multiplierPos; // Position of the multiplier band (relative to zero)
 
 		int bandCount = code.bandCount(); // How many colored bands on the resistor body
 		//$self->logger->trace('Trying to determine value from code ' . $code->toString); // TODO logger
 
 		if (3 == bandCount) { // 4 band resistor
-			multiplierPos = 2;
+			//multiplierPos = 2;
 		} else if (4 == bandCount) { // 5 band resistor
-			multiplierPos = 3;
+			//multiplierPos = 3;
 		} else {
 			throw new IllegalResistorException(
 				"4 or 5 band resistors supported, with no tolerance band, but got " + bandCount
