@@ -28,11 +28,11 @@
         <p>This is not the primary website for the OverHam project,
         this is the API service, which you will want to use once you
         are more familiar with the project and have decided to
-        construct low-level calls for you in web applications or your
+        construct low-level calls for use in web applications or your
         scripts, or for developing<br>
         third party server extension modules (for which you will need
         to clone the server and start it up on your own
-        servers).<br></p>
+        hosts).<br></p>
         <h3>Information resources and social media<br></h3>
         <p>For further reading, in order to get started with the
         project, please see<br>
@@ -62,15 +62,17 @@
         <p><a href="https://bitbucket.org/2E0EOL/overhamj">OverHamJ</a>
         (primary site)<br></p>
         <h2>Hints<br></h2>
-        <p>We recommend that you a combination of the Wiki and the
+        <p>We recommend that you use a combination of the Wiki and the
         Javadoc for the project in order to ensure you are using all
         resources correctly, however, we understand you might want to
         jump right in.&#160; So here are a few hints and example URLs
         to get you started.&#160; With many of these examples, you need
         to just change a new parameters and experiment in order to get
-        the example you require.<br></p>
+        the example you require.  Note that these are raw API calls, and return JSON for
+        you to process in an application, they are not user-friendly web forms,
+        as this is outside of the scope of the backend OverHamJ server.<br></p>
         <p><a href="http://api.overham.overchat.org/v2/system/uptime">Get server
-        upime</a><br>
+        uptime</a><br>
         <a href="http://api.overham.overchat.org/v2/system/ping">Check server is
         alive</a><br>
         <a href="http://api.overham.overchat.org/v2/index/routes">Route index (all
@@ -85,5 +87,8 @@
         QSL as a QCode</a><br>
         <a href="http://api.overham.overchat.org/v2/resistor/encode?ohms=12345">Get
         color bands for resistor value</a><br></p>
+        <a ref="http://api.overham.overchat.org/v2/band/search?hz=3500000">Search for bands by frequency (returning an ID)</a><br>
+        <a ref="http://api.overham.overchat.org/v2/band/lookup?id=433003">Lookup a specific band by ID</a><br>
+        <a ref="http://api.overham.overchat.org/v2/system/error?id=0">Lookup the meaning of an error</a><br>
 </body>
 </html>
