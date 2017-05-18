@@ -113,6 +113,11 @@ public class System extends Base implements Module {
 		return output;
 	}
 
+	protected JSONObject userPing(JSONObject output) {
+		output.accumulate("data", "pong");
+		return buildErrorForUser(output, ExitCodes.SUCCESS);
+	}
+
 	@Override
 	public JSONObject call(String methodName, Map<String, String> requestParams) {
 		JSONObject jsonObject = new JSONObject();
@@ -122,6 +127,8 @@ public class System extends Base implements Module {
 			return this.userModules(jsonObject);
 		} else if (methodName.equals("error")) {
 			return this.userError(jsonObject, requestParams);
+		} else if (methodName.equals("ping")) {
+			return this.userPing(jsonObject);
 		} else {
 			return this.noSuchCall(jsonObject);
 		}
@@ -133,5 +140,6 @@ public class System extends Base implements Module {
 		this.userMethodMap.put("modules", null);
 		this.userMethodMap.put("uptime", null);
 		this.userMethodMap.put("error", null);
+		this.userMethodMap.put("ping", null);
 	}
 }
