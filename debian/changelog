@@ -1,3 +1,15 @@
+overhamj (2.0.4) stable; urgency=low
+
+  * Added documented but missing system/ping feature
+
+ -- Duncan Ross Palmer <palmer@overchat.org>  Thu, 18 May 2017 23:29:44 +0100
+
+overhamj (2.0.3) stable; urgency=low
+
+  * Examples and fixes in index.html
+
+ -- Duncan Ross Palmer <palmer@overchat.org>  Thu, 18 May 2017 23:18:27 +0100
+
 overhamj (2.0.2) stable; urgency=low
 
   * Fix all known warnings
