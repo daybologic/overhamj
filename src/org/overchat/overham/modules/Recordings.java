@@ -71,14 +71,60 @@ public class Recordings extends Base implements Module {
 	@Override
 	public JSONObject call(String methodName, Map<String, String> methodParams) {
 		JSONObject jsonObject = new JSONObject();
+
 		if (methodName.equals("stats")) {
 			return userStats(jsonObject);
+		} else if (methodName.equals("download")) {
+			return userDownload(jsonObject, methodParams);
+		} else if (methodName.equals("search")) {
+			return userSearch(jsonObject, methodParams);
 		}
+
 		return null;
 	}
 
+	public JSONObject userDownload(JSONObject output, Map<String, String> methodParams) {
+		List<Object> boundParams;
+		String id = methodParams.get("id");
+
+		if (id == null) {
+			output = this.buildErrorForUser(output, ExitCodes.MISSING);
+			return output;
+		} else {
+			boundParams = new ArrayList<Object>(1);
+			boundParams.add(id);
+		}
+
+		try (
+		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
+		                "SELECT voice.id,public,uploaded,transcodedPath FROM ic7100voice voice, ic7100voiceExtra extra WHERE voice.id=extra.id AND voice.id = ?",
+		                boundParams)) {
+			if (rs.next()) {
+				if (!rs.getBoolean("public")) { // Recording is restricted
+					output = this.buildErrorForUser(output, ExitCodes.FORBIDDEN_ARTIFACT);
+				} else if (rs.getDate("uploaded") == null) { // Recording hasnot been loaded
+					output = this.buildErrorForUser(output, ExitCodes.TRY_LATER);
+				} else {
+					// TODO Great success -- but I need to write the download code; no JSON! Needs a refactor
+					output = this.buildErrorForUser(output, ExitCodes.UNIMPLEMENTED);
+				}
+			} else { // Nothing returned, so the metadata must be missing; We'll use a 404 for this one day FIXME
+				output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
+			}
+		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		}
+
+		return output;
+	}
+
+	public JSONObject userSearch(JSONObject output, Map<String, String> methodParams) {
+		return output;
+	}
+
 	public JSONObject userStats(JSONObject output) {
-		List<String> dump = new ArrayList<String>();
 		Map<String, String> data = new HashMap<String, String>(3);
 
 		// This query fetches the number of uploaded recordings, the total number in the DB and the last time

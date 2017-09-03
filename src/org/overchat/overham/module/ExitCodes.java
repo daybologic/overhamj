@@ -44,10 +44,10 @@ package org.overchat.overham.module;
  */
 public enum ExitCodes {
 
-	/**
-	 * SUCCESS
-	 * This zero code indicates that the call was successful.
-	 */
+    /**
+     * SUCCESS
+     * This zero code indicates that the call was successful.
+     */
 	SUCCESS { // 0
 		@Override
 		public String toString() {
@@ -97,7 +97,7 @@ public enum ExitCodes {
 	/**
 	 * MISSING
 	 * Missing mandatory, user data; you need to check that all mandatory parameters
-	 * from the help information have been sent appropriately.  A C<missing> key will
+	 * from the help information have been sent appropriately. A C<missing> key will
 	 * also be returned, stating the first found mandatory key which was missing.
 	 */
 	MISSING { // 4
@@ -109,9 +109,9 @@ public enum ExitCodes {
 
 	/**
 	 * NO_SUCH_COMMANND
-	 * The module does not support this command.  This is different from
+	 * The module does not support this command. This is different from
 	 * $UNIMPLEMENTED, which means the command is recognized but not
-	 * supported.  This is most likey a user-error.
+	 * supported. This is most likey a user-error.
 	 */
 	NO_SUCH_COMMAND { // 5 (formerly 3)
 		@Override
@@ -122,9 +122,9 @@ public enum ExitCodes {
 
 	/**
 	 * NOT_FOUND
-	 * Whatever you looked up does not exist.  nb. This is always used for specifics,
+	 * Whatever you looked up does not exist. nb. This is always used for specifics,
 	 * for example, if you look up a QCode, and we don't know it, we use this error.
-	 * It is not used for more fundamental issues, such as using a module which isn't 
+	 * It is not used for more fundamental issues, such as using a module which isn't
 	 * loaded.
 	 */
 	NOT_FOUND { // 6
@@ -143,6 +143,32 @@ public enum ExitCodes {
 		@Override
 		public String toString() {
 			return "Malformed argument";
+		}
+	},
+
+	/**
+	 * FORBIDDEN_ARTIFACT
+	 * The artifact has been restricted by the administrator,
+	 * for your level of access to the server.
+	 */
+	FORBIDDEN_ARTIFACT { // 8
+		@Override
+		public String toString() {
+			return "Access to this artifact is forbidden";
+		}
+	},
+
+	/**
+	 * TRY_LATER
+	 * The resource you are trying to access is not yet available, but will
+	 * be later. This is normally the result of a long-running batch process,
+	 * where metadata has become available, but the actual artifact is not yet
+	 * available.
+	 */
+	TRY_LATER { // 9
+		@Override
+		public String toString() {
+			return "This resource is not yet available";
 		}
 	},
 };
