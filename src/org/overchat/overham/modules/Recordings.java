@@ -34,7 +34,9 @@ package org.overchat.overham.modules;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
@@ -60,16 +62,34 @@ public class Recordings extends Base implements Module {
 		// TODO Auto-generated constructor stub
 	}
 
+	/**
+	 * This is the main entrypoint which is called with the name of the method the
+	 * user requested to call. A JSON structure is returned.
+	 * 
+	 * @param methodName
+	 */
+	@Override
+	public JSONObject call(String methodName, Map<String, String> methodParams) {
+		JSONObject jsonObject = new JSONObject();
+		if (methodName.equals("stats")) {
+			return userStats(jsonObject);
+		}
+		return null;
+	}
+
 	public JSONObject userStats(JSONObject output) {
 		List<String> dump = new ArrayList<String>();
+		Map<String, String> data = new HashMap<String, String>(3);
 
 		// This query fetches the number of uploaded recordings, the total number in the DB and the last time
 		// the admin dumped some files from any radio.
 		try (
-		        ResultSet rs = this.owner.getHamDatabase().query(
+		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
 		                "SELECT COUNT(uploaded) uploadedCount,COUNT(id) totalCount, MAX(mtime) lastDump FROM ic7100voice")) {
 			while (rs.next()) {
-				dump.add(rs.getString("uploadedCount"));
+				data.put("uploadedCount", rs.getString("uploadedCount"));
+				data.put("totalCount", rs.getString("totalCount"));
+				data.put("lastDump", rs.getString("lastDump"));
 			}
 		} catch (SQLException e) {
 			// TODO: Log error
@@ -78,13 +98,44 @@ public class Recordings extends Base implements Module {
 		}
 
 		// This query will get the number of available recording "right now" for anybody
-		// "SELECT COUNT(public) FROM ic7100voice voice, ic7100voiceExtra extra WHERE voice.id=extra.id AND public != 0 AND uploaded != 0")) {
+		try (
+		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
+		                "SELECT COUNT(public) available FROM ic7100voice voice, ic7100voiceExtra extra WHERE voice.id=extra.id AND public != 0 AND uploaded != 0")) {
+			while (rs.next()) {
+				data.put("available", rs.getString("available"));
+			}
+		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		}
 
 		// This query gets averages about metadata only, and other useful facts
-		// "SELECT MIN(whenStart) earliest, MAX(whenStart) latest, SUM(msLength) totalTimeSecs, AVG(msLength) avgLengthSecs FROM ic7100voiceExtra)) {
+		try (
+		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
+		                "SELECT MIN(whenStart) earliest, MAX(whenStart) latest, SUM(msLength) totalTimeSecs, AVG(msLength) avgLengthSecs FROM ic7100voiceExtra")) {
+			while (rs.next()) {
+				data.put("earliest", rs.getString("earliest"));
+				data.put("latest", rs.getString("latest"));
+			}
+		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		}
 
 		// Query for mode distribution:
-		// SELECT COUNT(mode) `count`, `mode` FROM ic7100voiceExtra GROUP BY mode ORDER by `count`
+		try (
+		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
+		                "SELECT COUNT(mode) `count`, `mode` FROM ic7100voiceExtra GROUP BY mode ORDER by `count`")) {
+			while (rs.next()) {
+				data.put("mode:" + rs.getString("mode"), rs.getString("count"));
+			}
+		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		}
 
 		// Query for direction distribution:
 		// SELECT COUNT(direction) `count`, `direction` FROM ic7100voiceExtra GROUP BY direction ORDER by `count`
@@ -104,7 +155,7 @@ public class Recordings extends Base implements Module {
 		// Distribution by band (you will need to get band names separately, from the Band module
 		// SELECT COUNT(band) `count`, band FROM ic7100voiceExtra GROUP BY band ORDER BY `count`
 
-		output.accumulate("data", dump);
+		output.accumulate("data", data);
 		output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
 		return output;
 	}
