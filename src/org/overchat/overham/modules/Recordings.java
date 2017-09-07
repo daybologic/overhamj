@@ -78,6 +78,8 @@ public class Recordings extends Base implements Module {
 			return userDownload(jsonObject, methodParams);
 		} else if (methodName.equals("search")) {
 			return userSearch(jsonObject, methodParams);
+		} else if (methodName.equals("info")) {
+			return userInfo(jsonObject, methodParams);
 		}
 
 		return null;
@@ -117,6 +119,47 @@ public class Recordings extends Base implements Module {
 			return null;
 		}
 
+		return output;
+	}
+
+	public JSONObject userInfo(JSONObject output, Map<String, String> methodParams) {
+		List<Object> boundParams;
+		String id = methodParams.get("id");
+		Map<String, Object> data = new HashMap<String, Object>(8);
+		ExitCodes exitCode;
+		final String q = "SELECT whenStart, msLength, hzFreq, mode, band, direction, callsign, model, maidenhead FROM ic7100voiceExtra WHERE id = ?";
+
+		if (id == null) {
+			output = this.buildErrorForUser(output, ExitCodes.MISSING);
+			return output;
+		} else {
+			boundParams = new ArrayList<Object>(1);
+			boundParams.add(id);
+		}
+
+		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q, boundParams)) {
+			if (rs.next()) {
+				data.put("whenStart", rs.getString("whenStart"));
+				data.put("length", rs.getInt("msLength"));
+				data.put("hzFreq", rs.getInt("hzFreq"));
+				data.put("mode", rs.getString("mode"));
+				data.put("band", rs.getInt("band"));
+				data.put("direction", rs.getString("direction"));
+				data.put("callsign", rs.getString("callsign"));
+				data.put("model", rs.getString("model"));
+				data.put("maidenhead", rs.getString("maidenhead"));
+				exitCode = ExitCodes.SUCCESS;
+			} else {
+				exitCode = ExitCodes.NOT_FOUND;
+			}
+		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		}
+
+		output.accumulate("data", data);
+		output = this.buildErrorForUser(output, exitCode);
 		return output;
 	}
 
@@ -210,6 +253,7 @@ public class Recordings extends Base implements Module {
 	public void init(Server server) {
 		super.init(server);
 		this.userMethodMap.put("download", null);
+		this.userMethodMap.put("info", null);
 		this.userMethodMap.put("search", null);
 		this.userMethodMap.put("stats", null);
 	}
