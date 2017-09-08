@@ -193,6 +193,10 @@ public class Recordings extends Base implements Module {
 			exitCode = ExitCodes.MISSING; // You didn't specify enough to build a query
 		} else {
 			try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q.toString(), boundParams)) {
+				rs.last();
+				int rowCount = rs.getRow();
+				rs.beforeFirst();
+
 				while (rs.next()) {
 					HashMap<String, String> oneResult = new HashMap<String, String>(4);
 
@@ -203,6 +207,7 @@ public class Recordings extends Base implements Module {
 
 					resultList.add(oneResult);
 				}
+				data.put("resultCount", rowCount);
 				data.put("results", resultList);
 			} catch (SQLException e) {
 				// TODO: Log error
