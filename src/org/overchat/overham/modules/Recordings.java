@@ -167,6 +167,7 @@ public class Recordings extends Base implements Module {
 	public JSONObject userSearch(JSONObject output, Map<String, String> methodParams) {
 		List<Object> boundParams = new ArrayList<Object>();
 		String hzFreq = methodParams.get("hzFreq"); // A string in the form "lowest-highest"
+		String when = methodParams.get("when"); // A string in the form "earliest-latest"
 		Map<String, Object> data = new HashMap<String, Object>();
 		List<Object> resultList = new ArrayList<Object>(); // Size depends on result list size
 		ExitCodes exitCode = ExitCodes.FAILURE;
@@ -186,6 +187,23 @@ public class Recordings extends Base implements Module {
 			q.append("hzFreq BETWEEN ? AND ? ");
 			boundParams.add(lowest);
 			boundParams.add(highest);
+		}
+
+		if (boundParams.size() > 0) {
+			q.append("AND ");
+		}
+
+		if (when != null) { // Optional
+			int dashSep = when.indexOf("-");
+			if (dashSep == -1) { // Oops
+				output = this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT);
+				return output;
+			}
+			String earliest = when.substring(0, dashSep);
+			String latest = when.substring(dashSep + 1, when.length());
+			q.append("(UNIX_TIMESTAMP(whenStart) >= ? AND UNIX_TIMESTAMP(whenStart) <= ?) ");
+			boundParams.add(earliest);
+			boundParams.add(latest);
 		}
 
 		q.append("ORDER BY whenStart LIMIT 1000");
