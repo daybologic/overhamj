@@ -209,6 +209,7 @@ public class Recordings extends Base implements Module {
 				}
 				data.put("resultCount", rowCount);
 				data.put("results", resultList);
+				exitCode = ExitCodes.SUCCESS;
 			} catch (SQLException e) {
 				// TODO: Log error
 				java.lang.System.out.println(e);
