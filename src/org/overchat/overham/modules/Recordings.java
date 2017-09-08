@@ -187,6 +187,8 @@ public class Recordings extends Base implements Module {
 			boundParams.add(highest);
 		}
 
+		q.append("ORDER BY whenStart LIMIT 1000");
+
 		if (boundParams.size() == 0) {
 			exitCode = ExitCodes.MISSING; // You didn't specify enough to build a query
 		} else {
