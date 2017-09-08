@@ -163,6 +163,7 @@ public class Recordings extends Base implements Module {
 		return output;
 	}
 
+	// FIXME: Need to ensure all criteria are integer, for security
 	public JSONObject userSearch(JSONObject output, Map<String, String> methodParams) {
 		List<Object> boundParams = new ArrayList<Object>();
 		String hzFreq = methodParams.get("hzFreq"); // A string in the form "lowest-highest"
