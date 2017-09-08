@@ -164,6 +164,53 @@ public class Recordings extends Base implements Module {
 	}
 
 	public JSONObject userSearch(JSONObject output, Map<String, String> methodParams) {
+		List<Object> boundParams = new ArrayList<Object>();
+		String hzFreq = methodParams.get("hzFreq"); // A string in the form "lowest-highest"
+		Map<String, Object> data = new HashMap<String, Object>();
+		List<Object> resultList = new ArrayList<Object>(); // Size depends on result list size
+		ExitCodes exitCode = ExitCodes.FAILURE;
+		final String baseQ = "SELECT id, whenStart, msLength, hzFreq FROM ic7100voiceExtra WHERE ";
+		StringBuilder q = new StringBuilder();
+
+		q.append(baseQ); // Start out with the base query
+
+		if (hzFreq != null) { // Optional
+			int dashSep = hzFreq.indexOf("-");
+			if (dashSep == -1) { // Oops, you didn't put a hyphen for the frequency lower-upper
+				output = this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT);
+				return output;
+			}
+			String lowest = hzFreq.substring(0, dashSep);
+			String highest = hzFreq.substring(dashSep + 1, hzFreq.length());
+			q.append("hzFreq BETWEEN ? AND ? ");
+			boundParams.add(lowest);
+			boundParams.add(highest);
+		}
+
+		if (boundParams.size() == 0) {
+			exitCode = ExitCodes.MISSING; // You didn't specify enough to build a query
+		} else {
+			try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q.toString(), boundParams)) {
+				while (rs.next()) {
+					HashMap<String, String> oneResult = new HashMap<String, String>(4);
+
+					oneResult.put("id", rs.getString("id"));
+					oneResult.put("whenStart", rs.getString("whenStart"));
+					oneResult.put("duration", rs.getString("msLength"));
+					oneResult.put("hzFreq", rs.getString("hzFreq"));
+
+					resultList.add(oneResult);
+				}
+				data.put("results", resultList);
+			} catch (SQLException e) {
+				// TODO: Log error
+				java.lang.System.out.println(e);
+				return null;
+			}
+		}
+
+		output.accumulate("data", data);
+		output = this.buildErrorForUser(output, exitCode);
 		return output;
 	}
 
