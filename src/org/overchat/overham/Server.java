@@ -193,7 +193,6 @@ public class Server {
 						        for (String argName : argNames) {
 							        requestParams.put(argName, request.queryParams(argName));
 						        }
-						        //
 						        return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
 					        }
 				        });
