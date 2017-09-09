@@ -48,13 +48,13 @@ import net.sf.json.JSONObject;
 
 /**
  * This is the Base class on which all modules under the org.overchat.overham.modules.* package
- * are based.  All classes must extend org.overchat.overham.module.Base
+ * are based. All classes must extend org.overchat.overham.module.Base
  */
 public abstract class Base {
 	/**
 	 * owner is the org.overchat.overham.Server which is in control of and hosting the module
-	 * which extends this Base.  It is assigned by init() and cannot be changed during the
-	 * lifetime of a module.  It is directly accessible by all modules via subclassing.
+	 * which extends this Base. It is assigned by init() and cannot be changed during the
+	 * lifetime of a module. It is directly accessible by all modules via subclassing.
 	 */
 	protected Server owner; // FIXME should not be modifiable from subclasses
 
@@ -68,7 +68,7 @@ public abstract class Base {
 	 * As we are using a custom module loader - derived from ClassLoader
 	 * (org.overchat.overham.module.Loader)
 	 * We cannot pass parameters to the constructor easily, and it is easier to avoid this
-	 * and provide our own init routine.  This is called by the module loader, if a class
+	 * and provide our own init routine. This is called by the module loader, if a class
 	 * is loaded successfully, and simply lets the module know the address of the owning
 	 * server, so that callsbacks can be made vis the owner field.
 	 */
@@ -106,13 +106,12 @@ public abstract class Base {
 		if (result == null) {
 			result = new JSONObject();
 			java.lang.System.out.println(String.format(
-				"Whoops hit call returning NULL with methodName %s",
-				methodName
-			));
+			        "Whoops hit call returning NULL with methodName %s",
+			        methodName));
 			result = buildErrorForUser(result, ExitCodes.FAILURE);
 		}
 
-		return result.toString();
+		return result.toString(8, 8);
 	}
 
 	/**
