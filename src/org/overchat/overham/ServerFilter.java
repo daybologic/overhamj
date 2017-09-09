@@ -12,10 +12,6 @@ import spark.servlet.SparkFilter;
 
 public class ServerFilter extends SparkFilter {
 
-	public ServerFilter() {
-		// TODO Auto-generated constructor stub
-	}
-
 	@Override
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
 
