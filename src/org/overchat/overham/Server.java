@@ -32,6 +32,7 @@
 
 package org.overchat.overham;
 
+import static spark.Spark.after;
 import static spark.Spark.get;
 
 import java.io.IOException;
@@ -179,13 +180,15 @@ public class Server {
 				final String methodMimeType = module.getUserMethodMimeType(methodName);
 				java.lang.System.out.println("Created route path: " + routePath + " (" + methodMimeType + ")");
 				get(routePath, (req, res) -> {
-					res.type("application/json");
 					Map<String, String> requestParams = new HashMap<String, String>();
 					Set<String> argNames = req.queryParams();
 					for (String argName : argNames) {
 						requestParams.put(argName, req.queryParams(argName));
 					}
 					return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
+				});
+				after(routePath, (req, res) -> {
+					res.type(methodMimeType);
 				});
 			}
 		}
