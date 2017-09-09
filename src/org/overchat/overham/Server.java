@@ -55,10 +55,6 @@ import org.reflections.scanners.ResourcesScanner;
 import com.google.common.io.Files;
 import com.google.common.io.Resources;
 
-import spark.Request;
-import spark.Response;
-import spark.Route;
-
 /**
  * @author duncan.palmer
  *
@@ -182,20 +178,15 @@ public class Server {
 				String routePath = buildRoutePath(moduleName, methodName);
 				final String methodMimeType = module.getUserMethodMimeType(methodName);
 				java.lang.System.out.println("Created route path: " + routePath + " (" + methodMimeType + ")");
-				get(
-				        routePath,
-				        methodMimeType,
-				        new Route() {
-					        @Override
-					        public Object handle(Request request, Response response) {
-						        Map<String, String> requestParams = new HashMap<String, String>();
-						        Set<String> argNames = request.queryParams();
-						        for (String argName : argNames) {
-							        requestParams.put(argName, request.queryParams(argName));
-						        }
-						        return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
-					        }
-				        });
+				get(routePath, (req, res) -> {
+					res.type("application/json");
+					Map<String, String> requestParams = new HashMap<String, String>();
+					Set<String> argNames = req.queryParams();
+					for (String argName : argNames) {
+						requestParams.put(argName, req.queryParams(argName));
+					}
+					return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
+				});
 			}
 		}
 	}
