@@ -42,17 +42,18 @@ import java.util.Map;
 import java.util.Set;
 
 import org.overchat.overham.Server;
-import org.overchat.overham.modules.qcode.Authority;
-import org.overchat.overham.modules.qcode.RangeLimits;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
+import org.overchat.overham.modules.qcode.Authority;
+import org.overchat.overham.modules.qcode.RangeLimits;
 
 import net.sf.json.JSONObject;
 
 /**
- * This is the QCode module.  This provides QCode lookups for all known QCodes.
+ * This is the QCode module. This provides QCode lookups for all known QCodes.
  * https://en.wikipedia.org/wiki/Q_code
+ * 
  * @author duncan.palmer
  */
 public class QCode extends Base implements Module {
@@ -61,7 +62,7 @@ public class QCode extends Base implements Module {
 	 * This method returns a copy of the string as it is passed, except
 	 * anything beginning with 'Q' is stripped of that leading character.
 	 * This is used before database lookups, so that we do not waste space in the database.
-	 * If 'QSL' is passed, 'SL' is returned.  If 'SL' is passed, 'SL' is returned.
+	 * If 'QSL' is passed, 'SL' is returned. If 'SL' is passed, 'SL' is returned.
 	 * Lowercase is always returned as uppercase.
 	 * 
 	 * The returned string is always two characters or none, and null is never returned.
@@ -72,7 +73,7 @@ public class QCode extends Base implements Module {
 		String qCodeOutput = new String(failStr);
 
 		if (qCodeInput == null)
-			return qCodeOutput; // Oops!  Make it safe.
+			return qCodeOutput; // Oops! Make it safe.
 
 		qCodeOutput = qCodeInput.toUpperCase(); // Only deal with uppercase from here
 
@@ -101,12 +102,13 @@ public class QCode extends Base implements Module {
 
 	/**
 	 * Given a QCode in the short form 'SL' For 'QSL',
-	 * return the class of code.  If the input in not valid,
+	 * return the class of code. If the input in not valid,
 	 * the method returns null.
 	 */
 	protected Authority findCodeAuthority(final String code) {
 		Authority ret = null;
-		if (code == null) return ret;
+		if (code == null)
+			return ret;
 
 		Map<Authority, RangeLimits> rangeMap = new HashMap<Authority, RangeLimits>(4);
 		// Assigned by the International Civil Aviation Organization (ICAO)
@@ -123,15 +125,13 @@ public class QCode extends Base implements Module {
 				Authority codeClass = codeClassIterator.next();
 				RangeLimits rangeLimits = rangeMap.get(codeClass);
 				java.lang.System.out.println(String.format(
-					"Test range: %s -> %s",
-					rangeLimits.begin, rangeLimits.end
-				));
+				        "Test range: %s -> %s",
+				        rangeLimits.begin, rangeLimits.end));
 				if (code.compareTo(rangeLimits.begin) >= 0 && code.compareTo(rangeLimits.end) <= 0) {
 					java.lang.System.out.println(String.format(
-						"Range match, %s >= %s && %s <= %s",
-						code, rangeLimits.begin,
-						code, rangeLimits.end
-					));
+					        "Range match, %s >= %s && %s <= %s",
+					        code, rangeLimits.begin,
+					        code, rangeLimits.end));
 					ret = codeClass;
 					break;
 				}
@@ -140,14 +140,12 @@ public class QCode extends Base implements Module {
 
 		if (ret != null) {
 			java.lang.System.out.println(String.format(
-				"%s mapped to %s",
-				code, ret.toString()
-			));
+			        "%s mapped to %s",
+			        code, ret.toString()));
 		} else {
 			java.lang.System.out.println(String.format(
-				"code %s out of range",
-				code
-			));
+			        "code %s out of range",
+			        code));
 		}
 
 		return ret;
@@ -155,7 +153,8 @@ public class QCode extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
-	 * user requested to call.  A JSON structure is returned.
+	 * user requested to call. A JSON structure is returned.
+	 * 
 	 * @param methodName
 	 */
 	@Override
@@ -221,11 +220,9 @@ public class QCode extends Base implements Module {
 		}
 
 		try (
-			ResultSet rs = this.owner.getHamDatabase().query(
-				"SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?",
-				boundParams
-			)
-		) {
+		        ResultSet rs = this.owner.getHamDatabase().query(
+		                "SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?",
+		                boundParams)) {
 			if (rs.next()) {
 				Map<String, String> data = new HashMap<String, String>(3);
 				data.put("tx", rs.getString("meaningTx"));
@@ -248,10 +245,8 @@ public class QCode extends Base implements Module {
 	public JSONObject userDump(JSONObject output) {
 		List<String> dump = new ArrayList<String>();
 		try (
-			ResultSet rs = this.owner.getHamDatabase().query(
-				"SELECT code FROM qcodes"
-			)
-		) {
+		        ResultSet rs = this.owner.getHamDatabase().query(
+		                "SELECT code FROM qcodes")) {
 			while (rs.next()) {
 				dump.add("Q" + rs.getString("code"));
 			}
@@ -269,9 +264,9 @@ public class QCode extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("validate", null);
-		this.userMethodMap.put("authority", null);
-		this.userMethodMap.put("lookup", null);
-		this.userMethodMap.put("dump", null);
+		this.registerUserMethod("validate", null);
+		this.registerUserMethod("authority", null);
+		this.registerUserMethod("lookup", null);
+		this.registerUserMethod("dump", null);
 	}
 }

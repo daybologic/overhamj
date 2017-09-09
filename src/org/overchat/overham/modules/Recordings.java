@@ -326,10 +326,10 @@ public class Recordings extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("download", null);
-		this.userMethodMap.put("info", null);
-		this.userMethodMap.put("search", null);
-		this.userMethodMap.put("stats", null);
+		this.registerUserMethod("download", "audio/ogg");
+		this.registerUserMethod("info", null);
+		this.registerUserMethod("search", null);
+		this.registerUserMethod("stats", null);
 	}
 
 }

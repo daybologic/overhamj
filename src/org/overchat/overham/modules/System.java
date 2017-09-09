@@ -36,16 +36,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import net.sf.json.*;
-
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 
+import net.sf.json.JSONObject;
+
 /**
- * This is the System module.  This provides basic services which are not
- * related to amateur radio.  It allows remote shutdown, service health checking,
+ * This is the System module. This provides basic services which are not
+ * related to amateur radio. It allows remote shutdown, service health checking,
  * uptime, and system information.
  *
  * @author duncan.palmer
@@ -59,7 +59,7 @@ public class System extends Base implements Module {
 	}
 
 	protected Long uptime() {
-		Long uptime = new Long((java.lang.System.currentTimeMillis() - this.owner.getStartTime())/ 1000L);
+		Long uptime = new Long((java.lang.System.currentTimeMillis() - this.owner.getStartTime()) / 1000L);
 		return uptime;
 	}
 
@@ -69,7 +69,7 @@ public class System extends Base implements Module {
 
 	protected JSONObject userUptime(JSONObject output) {
 		Long uptime = this.uptime();
-		HashMap<String,Long> data = new HashMap<String,Long>();
+		HashMap<String, Long> data = new HashMap<String, Long>();
 		data.put("seconds", uptime);
 		output.accumulate("data", data);
 		return output;
@@ -137,9 +137,9 @@ public class System extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("modules", null);
-		this.userMethodMap.put("uptime", null);
-		this.userMethodMap.put("error", null);
-		this.userMethodMap.put("ping", null);
+		this.registerUserMethod("modules", null);
+		this.registerUserMethod("uptime", null);
+		this.registerUserMethod("error", null);
+		this.registerUserMethod("ping", null);
 	}
 }

@@ -64,7 +64,8 @@ public class Legacy extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
-	 * user requested to call.  A JSON structure is returned.
+	 * user requested to call. A JSON structure is returned.
+	 * 
 	 * @param name
 	 */
 	@Override
@@ -72,7 +73,7 @@ public class Legacy extends Base implements Module {
 		JSONObject jsonObject = new JSONObject();
 
 		if (methodName.equals("passthru")) {
-			//return userPassthru(jsonObject, module, method, value);
+			// return userPassthru(jsonObject, module, method, value);
 			return userPassthru(jsonObject, requestParams);
 		}
 
@@ -97,19 +98,17 @@ public class Legacy extends Base implements Module {
 		}
 
 		StringBuilder url = new StringBuilder(String.format(
-			"http://api.overham.overchat.org/v1/%s/%s",
-			moduleName,
-			methodName
-		));
+		        "http://api.overham.overchat.org/v1/%s/%s",
+		        moduleName,
+		        methodName));
 
 		Boolean first = true;
 		Iterator<Map.Entry<String, String>> entries = requestParams.entrySet().iterator();
 		while (entries.hasNext()) {
 			Map.Entry<String, String> entry = entries.next();
 			java.lang.System.out.println(String.format(
-				"Got request pair %s=%s",
-				entry.getKey(), entry.getValue()
-			));
+			        "Got request pair %s=%s",
+			        entry.getKey(), entry.getValue()));
 			String sep = "&";
 			if (first) {
 				first = false;
@@ -121,7 +120,7 @@ public class Legacy extends Base implements Module {
 		java.lang.System.out.println("Attempting to access " + url);
 		try {
 			output = readJsonFromUrl(url.toString());
-		} catch (IOException|JSONException e) {
+		} catch (IOException | JSONException e) {
 			// TODO logger
 			java.lang.System.out.println(e);
 		}
@@ -131,9 +130,9 @@ public class Legacy extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("passthru", null);
+		this.registerUserMethod("passthru", null);
 	}
-	
+
 	private static String readAll(Reader rd) throws IOException {
 		StringBuilder sb = new StringBuilder();
 		int cp;
@@ -151,7 +150,7 @@ public class Legacy extends Base implements Module {
 			String jsonText = "[" + readAll(rd) + "]";
 			JSONArray hostArray = JSONArray.fromObject(jsonText);
 
-			for(int i = 0; i < hostArray.size(); i++) {
+			for (int i = 0; i < hostArray.size(); i++) {
 				json = hostArray.getJSONObject(i);
 			}
 			return json;

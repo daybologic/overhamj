@@ -110,7 +110,7 @@ public class Server {
 
 	/**
 	 * Primarily of importance to the System module's uptime
-	 * function.  Any module is allowed to query when the server started.
+	 * function. Any module is allowed to query when the server started.
 	 * The result is the value of java.lang.System.currentTimeMillis() as
 	 * it was when the Server was created.
 	 */
@@ -119,7 +119,7 @@ public class Server {
 	}
 
 	/**
-	 * Returns a handle to the database object.  All modules may interrogate this
+	 * Returns a handle to the database object. All modules may interrogate this
 	 * database.
 	 */
 	public HamDatabase getHamDatabase() {
@@ -143,7 +143,8 @@ public class Server {
 			}
 
 			count = StringUtils.countMatches(path, "/");
-			if (count != 4) continue;
+			if (count != 4)
+				continue;
 			String moduleName = Files.getNameWithoutExtension(path);
 			URL resource = getClass().getClassLoader().getResource(path);
 			try {
@@ -157,8 +158,7 @@ public class Server {
 		}
 
 		java.lang.System.out.println(String.format(
-			"There are %d modules in the system", modules.size()
-		));
+		        "There are %d modules in the system", modules.size()));
 		return modules;
 	}
 
@@ -175,27 +175,28 @@ public class Server {
 		List<String> modules = this.modules();
 		for (final String moduleName : modules) { // First letter is uppercase
 			Module module = this.moduleLookup(moduleName);
-			if (module == null) continue;
-			List<String> methods = module.calls();
+			if (module == null)
+				continue;
+			List<String> methods = module.calls(); // TODO: Differing return types
 			for (final String methodName : methods) {
 				String routePath = buildRoutePath(moduleName, methodName);
-				java.lang.System.out.println("Created route path: " + routePath);
+				final String methodMimeType = module.getUserMethodMimeType(methodName);
+				java.lang.System.out.println("Created route path: " + routePath + " (" + methodMimeType + ")");
 				get(
-					routePath,
-					"application/json",
-					new Route() {
-						@Override
-						public Object handle(Request request, Response response) {
-							Map<String, String> requestParams = new HashMap<String, String>();
-							Set<String> argNames = request.queryParams();
-							for (String argName : argNames) {
-								requestParams.put(argName, request.queryParams(argName));
-							}
-							//
-							return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
-						}
-					}
-				);
+				        routePath,
+				        methodMimeType,
+				        new Route() {
+					        @Override
+					        public Object handle(Request request, Response response) {
+						        Map<String, String> requestParams = new HashMap<String, String>();
+						        Set<String> argNames = request.queryParams();
+						        for (String argName : argNames) {
+							        requestParams.put(argName, request.queryParams(argName));
+						        }
+						        //
+						        return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
+					        }
+				        });
 			}
 		}
 	}

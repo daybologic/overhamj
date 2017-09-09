@@ -60,7 +60,8 @@ public class Resistor extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
-	 * user requested to call.  A JSON structure is returned.
+	 * user requested to call. A JSON structure is returned.
+	 * 
 	 * @param name
 	 */
 	@Override
@@ -85,20 +86,18 @@ public class Resistor extends Base implements Module {
 
 		ColorCode colorCode = this.encoder.codeFromValue(ohms);
 		Integer bandCount = colorCode.bandCount();
-		Map<String, String> bands = new HashMap<String, String>(); 
+		Map<String, String> bands = new HashMap<String, String>();
 
 		for (Integer i = 0; i < bandCount; i++) {
 			String key = String.format("band%d", i);
 			bands.put(
-				key,
-				String.format("%d", colorCode.getColor(i).ordinal())
-			);
+			        key,
+			        String.format("%d", colorCode.getColor(i).ordinal()));
 			// TODO: In terse mode, continue afore this point
 			key = key + "str";
 			bands.put(
-				key,
-				colorCode.getColor(i).toString()
-			);
+			        key,
+			        colorCode.getColor(i).toString());
 		}
 		output.accumulate("data", bands);
 		output.accumulate("map", this.getMap()); // TODO: Not in terse mode
@@ -111,9 +110,8 @@ public class Resistor extends Base implements Module {
 
 		for (Color color : Color.values()) {
 			map.put(
-				String.format("%d", color.ordinal()),
-				color.toString()
-			);
+			        String.format("%d", color.ordinal()),
+			        color.toString());
 		}
 
 		return map;
@@ -132,7 +130,7 @@ public class Resistor extends Base implements Module {
 	public void init(Server server) {
 		super.init(server);
 		this.encoder = new Encoder();
-		this.userMethodMap.put("encode", null);
-		this.userMethodMap.put("decode", null);
+		this.registerUserMethod("encode", null);
+		this.registerUserMethod("decode", null);
 	}
 }

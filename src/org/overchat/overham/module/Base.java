@@ -61,7 +61,14 @@ public abstract class Base {
 	/**
 	 * TODO
 	 */
-	protected Map<String, Integer> userMethodMap; // TODO Integer will one day be function pointer?
+	private Map<String, Integer> userMethodMap; // TODO Integer will one day be function pointer?
+
+	/**
+	 * The userMethodMimeMap describes the MIME type presented to the client
+	 * and may affect the way the module call is made in terms of the expected
+	 * return type.
+	 */
+	private Map<String, String> userMethodMimeMap;
 
 	/**
 	 * Module initialization routine (used instead of a standard constructor).
@@ -75,6 +82,7 @@ public abstract class Base {
 	public void init(Server server) {
 		this.owner = server;
 		this.userMethodMap = new HashMap<String, Integer>();
+		this.userMethodMimeMap = new HashMap<String, String>();
 	}
 
 	public List<String> calls() {
@@ -120,5 +128,15 @@ public abstract class Base {
 	public JSONObject call(final String methodName, Map<String, String> requestParams) {
 		java.lang.System.out.println("Whoops hit Base call()");
 		return null;
+	}
+
+	protected void registerUserMethod(final String methodName, final String mimeType) {
+		final String defaultMimeType = "application/json";
+		this.userMethodMap.put(methodName, null);
+		this.userMethodMimeMap.put(methodName, mimeType == null ? defaultMimeType : mimeType);
+	}
+
+	public String getUserMethodMimeType(final String methodName) {
+		return this.userMethodMimeMap.get(methodName);
 	}
 }

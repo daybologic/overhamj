@@ -71,4 +71,6 @@ public interface Module {
 	public void init(Server server);
 
 	public String callAndDecode(String methodName, Map<String, String> requestParams);
+
+	public String getUserMethodMimeType(String methodName); // Provided by Base
 }
