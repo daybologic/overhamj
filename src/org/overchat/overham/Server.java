@@ -58,6 +58,7 @@ import org.reflections.scanners.ResourcesScanner;
 import com.amazonaws.auth.profile.ProfileCredentialsProvider;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3Client;
+import com.amazonaws.util.IOUtils;
 import com.google.common.io.Files;
 import com.google.common.io.Resources;
 
@@ -201,26 +202,19 @@ public class Server {
 					if (methodMimeType.equals("application/json")) {
 						return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
 					} else {
-						StringBuilder strOutput = new StringBuilder();
+						// StringBuilder strOutput = new StringBuilder();
 						InputStream inputStream = moduleLookup(moduleName).callForData(methodName, requestParams);
 						if (null == inputStream) {
 							return null;
 						}
-						byte[] buf = new byte[2048];
-						int readRet;
-						do {
-							readRet = inputStream.read(buf);
-							// java.lang.System.out.println("Read " + readRet + " bytes");
-							if (readRet != -1) {
-								strOutput.append(buf, 0, readRet);
-							}
-						} while (readRet != -1);
-						return strOutput.toString(); // FIXME Use
-				                                     // https://commons.apache.org/proper/commons-io/javadocs/api-2.5/org/apache/commons/io/IOUtils.html
+						String strOutput = IOUtils.toString(inputStream);
+						inputStream.close();
+						return strOutput;
 					}
 				});
 				after(routePath, (req, res) -> {
 					res.type(methodMimeType);
+					// res.raw();
 				});
 			}
 		}
