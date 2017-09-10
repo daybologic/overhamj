@@ -54,6 +54,9 @@ import org.overchat.overham.module.interfaces.Module;
 import org.reflections.Reflections;
 import org.reflections.scanners.ResourcesScanner;
 
+import com.amazonaws.auth.profile.ProfileCredentialsProvider;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3Client;
 import com.google.common.io.Files;
 import com.google.common.io.Resources;
 
@@ -67,16 +70,19 @@ public class Server {
 	final private long startTime;
 	private HamDatabase hamDatabase;
 	private Configuration config;
+	private AmazonS3 s3client;
 
 	/**
 	 * 
 	 */
+	@SuppressWarnings("deprecation")
 	public Server() {
 		// TODO Auto-generated constructor stub
 		this.classLoader = new Loader(classLoader);
 		Thread.currentThread().setContextClassLoader(classLoader);
 		this.startTime = java.lang.System.currentTimeMillis();
 		this.config = new Configuration();
+		this.s3client = new AmazonS3Client(new ProfileCredentialsProvider());
 		this.hamDatabase = new HamDatabase(config);
 	}
 
