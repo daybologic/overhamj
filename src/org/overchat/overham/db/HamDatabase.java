@@ -40,6 +40,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+import org.ini4j.Profile.Section;
 import org.overchat.overham.config.Configuration;
 
 /**
@@ -103,16 +104,18 @@ public class HamDatabase {
 
 		Class.forName("com.mysql.jdbc.Driver");
 		if (null == this.dynamicConnection) {
+			Section section = config.getSection("db");
+
 			String dbName = "bucket_manager_2e0eol"; // TODO: Use config file
 			String dbHost = "hood.daybologic.co.uk"; // TODO: Use config file
 
-			java.lang.System.out.println("Password: " + config.get("db"));
+			java.lang.System.out.println("Password: " + section.get("password"));
 			this.dynamicConnection = DriverManager.getConnection(String.format(
 			        "jdbc:mysql://%s/%s?user=%s&password=%s",
 			        dbHost,
 			        dbName,
 			        "bucketman_2e0eol", // TODO: Use config and use another, readonly user, for security.
-			        "")); // FIXME: Do not commit!
+			        section.get("password")));
 
 		}
 

@@ -10,7 +10,7 @@ import org.ini4j.Profile.Section;
 public class Configuration {
 
 	private Ini config;
-	private static final String CONF_FILE = "overhamj.ini";
+	private static final String CONF_FILE = "/overhamj.ini";
 
 	public Configuration() {
 		readConfig();
@@ -52,7 +52,7 @@ public class Configuration {
 	 * @return Will return a ConfigurationSection object. If the section does not exist,
 	 *         a dummy object is return, i.e. this function will never return null.
 	 */
-	public Section get(String section) throws ConfigurationException {
+	public Section getSection(String section) throws ConfigurationException {
 		Section s = this.config.get(section);
 		if (s == null) {
 			throw new ConfigurationException("Section [" + section + "] is missing");
