@@ -32,7 +32,7 @@
 
 package org.overchat.overham.db;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -44,14 +44,18 @@ import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.overchat.overham.config.Configuration;
 
 /**
  * @author duncan.palmer
- * Note that this test class is derived from HamDatabase because
- * query() will be made protected in a later version.  You will need
- * to derive a specific per-module class!
+ *         Note that this test class is derived from HamDatabase because
+ *         query() will be made protected in a later version. You will need
+ *         to derive a specific per-module class!
  */
-public class HamDatabaseTest extends HamDatabase {
+public class HamDatabaseTest {
+
+	private Configuration config;
+	private HamDatabase sut;
 
 	/**
 	 * @throws java.lang.Exception
@@ -72,6 +76,8 @@ public class HamDatabaseTest extends HamDatabase {
 	 */
 	@Before
 	public void setUp() throws Exception {
+		this.config = new Configuration();
+		this.sut = new HamDatabase(config);
 	}
 
 	/**
@@ -87,7 +93,7 @@ public class HamDatabaseTest extends HamDatabase {
 		expect.add("Can you acknowledge receipt?");
 
 		List<String> actual = new ArrayList<String>(1);
-		ResultSet resultSet = this.query("SELECT meaningTx FROM qcodes WHERE code = 'SL'");
+		ResultSet resultSet = this.sut.query("SELECT meaningTx FROM qcodes WHERE code = 'SL'");
 		while (resultSet.next()) {
 			actual.add(resultSet.getString("meaningTx"));
 		}

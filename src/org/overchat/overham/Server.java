@@ -47,6 +47,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang.StringUtils;
+import org.overchat.overham.config.Configuration;
 import org.overchat.overham.db.HamDatabase;
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.interfaces.Module;
@@ -65,6 +66,7 @@ public class Server {
 	Loader classLoader;
 	final private long startTime;
 	private HamDatabase hamDatabase;
+	private Configuration config;
 
 	/**
 	 * 
@@ -74,7 +76,8 @@ public class Server {
 		this.classLoader = new Loader(classLoader);
 		Thread.currentThread().setContextClassLoader(classLoader);
 		this.startTime = java.lang.System.currentTimeMillis();
-		this.hamDatabase = new HamDatabase();
+		this.config = new Configuration();
+		this.hamDatabase = new HamDatabase(config);
 	}
 
 	public Module moduleLookup(final String name) {

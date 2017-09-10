@@ -40,6 +40,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+import org.overchat.overham.config.Configuration;
+
 /**
  * @author duncan.palmer
  *         The HamDatabase is a shared module, accessible to modules, via the Server,
@@ -58,6 +60,12 @@ public class HamDatabase {
 
 	private int staticCallCount = 0;
 	private int dynamicCallCount = 0;
+
+	private Configuration config;
+
+	public HamDatabase(Configuration config) {
+		this.config = config;
+	}
 
 	private Connection connectStatic() throws SQLException, ClassNotFoundException {
 		staticCallCount++;
@@ -98,6 +106,7 @@ public class HamDatabase {
 			String dbName = "bucket_manager_2e0eol"; // TODO: Use config file
 			String dbHost = "hood.daybologic.co.uk"; // TODO: Use config file
 
+			java.lang.System.out.println("Password: " + config.get("db"));
 			this.dynamicConnection = DriverManager.getConnection(String.format(
 			        "jdbc:mysql://%s/%s?user=%s&password=%s",
 			        dbHost,
