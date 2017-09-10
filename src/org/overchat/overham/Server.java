@@ -70,19 +70,18 @@ public class Server {
 	final private long startTime;
 	private HamDatabase hamDatabase;
 	private Configuration config;
-	private AmazonS3 s3client;
+	private AmazonS3 s3Client;
 
 	/**
 	 * 
 	 */
 	@SuppressWarnings("deprecation")
 	public Server() {
-		// TODO Auto-generated constructor stub
 		this.classLoader = new Loader(classLoader);
 		Thread.currentThread().setContextClassLoader(classLoader);
 		this.startTime = java.lang.System.currentTimeMillis();
 		this.config = new Configuration();
-		this.s3client = new AmazonS3Client(new ProfileCredentialsProvider());
+		this.s3Client = new AmazonS3Client(new ProfileCredentialsProvider("src/main/resources/overhamj.ini", "s3"));
 		this.hamDatabase = new HamDatabase(config);
 	}
 
@@ -130,6 +129,10 @@ public class Server {
 	 */
 	public HamDatabase getHamDatabase() {
 		return this.hamDatabase;
+	}
+
+	public AmazonS3 getS3Client() {
+		return this.s3Client;
 	}
 
 	public List<String> modules() {
@@ -194,7 +197,11 @@ public class Server {
 					for (String argName : argNames) {
 						requestParams.put(argName, req.queryParams(argName));
 					}
-					return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
+					if (methodMimeType.equals("application/json")) {
+						return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
+					} else {
+						return moduleLookup(moduleName).callForData(methodName, requestParams);
+					}
 				});
 				after(routePath, (req, res) -> {
 					res.type(methodMimeType);

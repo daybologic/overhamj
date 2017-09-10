@@ -31,6 +31,8 @@
  */
 package org.overchat.overham.modules;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -42,6 +44,10 @@ import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
+
+import com.amazonaws.services.s3.model.GetObjectRequest;
+import com.amazonaws.services.s3.model.S3Object;
+import com.amazonaws.services.s3.model.S3ObjectInputStream;
 
 import net.sf.json.JSONObject;
 
@@ -74,8 +80,6 @@ public class Recordings extends Base implements Module {
 
 		if (methodName.equals("stats")) {
 			return userStats(jsonObject);
-		} else if (methodName.equals("download")) {
-			return userDownload(jsonObject, methodParams);
 		} else if (methodName.equals("search")) {
 			return userSearch(jsonObject, methodParams);
 		} else if (methodName.equals("info")) {
@@ -85,41 +89,60 @@ public class Recordings extends Base implements Module {
 		return null;
 	}
 
-	public JSONObject userDownload(JSONObject output, Map<String, String> methodParams) {
+	@Override
+	public InputStream callForData(String methodName, Map<String, String> methodParams) {
+		JSONObject jsonObject = new JSONObject();
+		if (methodName.equals("download")) {
+			return userDownload(jsonObject, methodParams);
+		}
+
+		return null;
+	}
+
+	public InputStream userDownload(JSONObject output, Map<String, String> methodParams) {
 		List<Object> boundParams;
 		String id = methodParams.get("id");
+		S3ObjectInputStream objectStream = null;
+		final String q = "SELECT public,uploaded,transcodedPath FROM ic7100voice voice, ic7100voiceExtra extra "
+		        + "WHERE voice.id=extra.id AND voice.id = ?";
 
 		if (id == null) {
-			output = this.buildErrorForUser(output, ExitCodes.MISSING);
-			return output;
+			// output = this.buildErrorForUser(output, ExitCodes.MISSING);
+			// return output;
+			return null; // FIXME Need to return a real HTTP error code, not JSON
 		} else {
 			boundParams = new ArrayList<Object>(1);
 			boundParams.add(id);
 		}
 
-		try (
-		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
-		                "SELECT voice.id,public,uploaded,transcodedPath FROM ic7100voice voice, ic7100voiceExtra extra WHERE voice.id=extra.id AND voice.id = ?",
-		                boundParams)) {
+		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q, boundParams)) {
 			if (rs.next()) {
 				if (!rs.getBoolean("public")) { // Recording is restricted
 					output = this.buildErrorForUser(output, ExitCodes.FORBIDDEN_ARTIFACT);
 				} else if (rs.getDate("uploaded") == null) { // Recording hasnot been loaded
 					output = this.buildErrorForUser(output, ExitCodes.TRY_LATER);
 				} else {
-					// TODO Great success -- but I need to write the download code; no JSON! Needs a refactor
+					final String bucketName = "19ece944-89d6-11e7-a14b-a413fd9bf184";
+
+					java.lang.System.out.println("Fetching recording \"" + id + "\"");
+					S3Object s3Object = this.owner.getS3Client().getObject(new GetObjectRequest(bucketName, id));
+					java.lang.System.out.println(s3Object);
+					objectStream = s3Object.getObjectContent();
+					s3Object.close();
 					output = this.buildErrorForUser(output, ExitCodes.UNIMPLEMENTED);
 				}
 			} else { // Nothing returned, so the metadata must be missing; We'll use a 404 for this one day FIXME
 				output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
 			}
 		} catch (SQLException e) {
-			// TODO: Log error
-			java.lang.System.out.println(e);
-			return null;
+			java.lang.System.out.println(e); // TODO: Log error
+			return null; // FIXME Need to return a real HTTP error code, not JSON
+		} catch (IOException e) {
+			java.lang.System.out.println(e); // TODO: Log error
+			return null; // FIXME Need to return a real HTTP error code, not JSON
 		}
 
-		return output;
+		return objectStream;
 	}
 
 	public JSONObject userInfo(JSONObject output, Map<String, String> methodParams) {

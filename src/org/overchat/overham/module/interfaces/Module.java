@@ -39,6 +39,7 @@
  */
 package org.overchat.overham.module.interfaces;
 
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -71,6 +72,8 @@ public interface Module {
 	public void init(Server server);
 
 	public String callAndDecode(String methodName, Map<String, String> requestParams);
+
+	public InputStream callForData(final String methodName, Map<String, String> requestParams);
 
 	public String getUserMethodMimeType(String methodName); // Provided by Base
 }
