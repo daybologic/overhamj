@@ -36,6 +36,7 @@ import static spark.Spark.after;
 import static spark.Spark.get;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -191,7 +192,7 @@ public class Server {
 				String routePath = buildRoutePath(moduleName, methodName);
 				final String methodMimeType = module.getUserMethodMimeType(methodName);
 				java.lang.System.out.println("Created route path: " + routePath + " (" + methodMimeType + ")");
-				get(routePath, (req, res) -> {
+				get(routePath, (req, res) -> { // This Lambda requires Java 1.8d
 					Map<String, String> requestParams = new HashMap<String, String>();
 					Set<String> argNames = req.queryParams();
 					for (String argName : argNames) {
@@ -200,7 +201,22 @@ public class Server {
 					if (methodMimeType.equals("application/json")) {
 						return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
 					} else {
-						return moduleLookup(moduleName).callForData(methodName, requestParams);
+						StringBuilder strOutput = new StringBuilder();
+						InputStream inputStream = moduleLookup(moduleName).callForData(methodName, requestParams);
+						if (null == inputStream) {
+							return null;
+						}
+						byte[] buf = new byte[2048];
+						int readRet;
+						do {
+							readRet = inputStream.read(buf);
+							// java.lang.System.out.println("Read " + readRet + " bytes");
+							if (readRet != -1) {
+								strOutput.append(buf, 0, readRet);
+							}
+						} while (readRet != -1);
+						return strOutput.toString(); // FIXME Use
+				                                     // https://commons.apache.org/proper/commons-io/javadocs/api-2.5/org/apache/commons/io/IOUtils.html
 					}
 				});
 				after(routePath, (req, res) -> {

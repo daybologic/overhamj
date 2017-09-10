@@ -31,7 +31,6 @@
  */
 package org.overchat.overham.modules;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -128,7 +127,7 @@ public class Recordings extends Base implements Module {
 					S3Object s3Object = this.owner.getS3Client().getObject(new GetObjectRequest(bucketName, id));
 					java.lang.System.out.println(s3Object);
 					objectStream = s3Object.getObjectContent();
-					s3Object.close();
+					// s3Object.close();
 					output = this.buildErrorForUser(output, ExitCodes.UNIMPLEMENTED);
 				}
 			} else { // Nothing returned, so the metadata must be missing; We'll use a 404 for this one day FIXME
@@ -137,9 +136,9 @@ public class Recordings extends Base implements Module {
 		} catch (SQLException e) {
 			java.lang.System.out.println(e); // TODO: Log error
 			return null; // FIXME Need to return a real HTTP error code, not JSON
-		} catch (IOException e) {
-			java.lang.System.out.println(e); // TODO: Log error
-			return null; // FIXME Need to return a real HTTP error code, not JSON
+			// } catch (IOException e) {
+			// java.lang.System.out.println(e); // TODO: Log error
+			// return null; // FIXME Need to return a real HTTP error code, not JSON
 		}
 
 		return objectStream;
