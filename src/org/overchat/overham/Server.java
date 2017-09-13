@@ -58,7 +58,6 @@ import org.reflections.scanners.ResourcesScanner;
 import com.amazonaws.auth.profile.ProfileCredentialsProvider;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3Client;
-import com.amazonaws.util.IOUtils;
 import com.google.common.io.Files;
 import com.google.common.io.Resources;
 
@@ -193,7 +192,7 @@ public class Server {
 				String routePath = buildRoutePath(moduleName, methodName);
 				final String methodMimeType = module.getUserMethodMimeType(methodName);
 				java.lang.System.out.println("Created route path: " + routePath + " (" + methodMimeType + ")");
-				get(routePath, (req, res) -> { // This Lambda requires Java 1.8d
+				get(routePath, (req, res) -> { // This Lambda requires Java 1.8
 					Map<String, String> requestParams = new HashMap<String, String>();
 					Set<String> argNames = req.queryParams();
 					for (String argName : argNames) {
@@ -202,14 +201,19 @@ public class Server {
 					if (methodMimeType.equals("application/json")) {
 						return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
 					} else {
-						// StringBuilder strOutput = new StringBuilder();
+						int singleByte;
 						InputStream inputStream = moduleLookup(moduleName).callForData(methodName, requestParams);
 						if (null == inputStream) {
 							return null;
 						}
-						String strOutput = IOUtils.toString(inputStream);
+						do {
+							singleByte = inputStream.read();
+							res.raw().getOutputStream().write(singleByte);
+						} while (singleByte != -1);
 						inputStream.close();
-						return strOutput;
+						res.raw().getOutputStream().flush();
+						res.raw().getOutputStream().close();
+						return res.raw();
 					}
 				});
 				after(routePath, (req, res) -> {
