@@ -208,7 +208,9 @@ public class Server {
 						}
 						do {
 							singleByte = inputStream.read();
-							res.raw().getOutputStream().write(singleByte);
+							if (singleByte != -1) {
+								res.raw().getOutputStream().write(singleByte);
+							}
 						} while (singleByte != -1);
 						inputStream.close();
 						res.raw().getOutputStream().flush();
