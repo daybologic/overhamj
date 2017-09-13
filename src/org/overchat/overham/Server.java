@@ -202,19 +202,26 @@ public class Server {
 						return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
 					} else {
 						int singleByte;
+						int byteCount = 0;
 						InputStream inputStream = moduleLookup(moduleName).callForData(methodName, requestParams);
 						if (null == inputStream) {
 							return null;
 						}
-						do {
-							singleByte = inputStream.read();
-							if (singleByte != -1) {
-								res.raw().getOutputStream().write(singleByte);
-							}
-						} while (singleByte != -1);
+						while ((singleByte = inputStream.read()) > -1) {
+							res.raw().getOutputStream().write(singleByte);
+							byteCount++;
+						}
 						inputStream.close();
+
+						// There headers don't work
+						res.raw().setHeader("Content-Transfer-Encoding", "binary");
+						res.raw().setHeader("Content-Disposition", "attachment; filename=\"" + "FIXME.ogg\"");
+
+						res.raw().setContentLength(byteCount);
+
 						res.raw().getOutputStream().flush();
 						res.raw().getOutputStream().close();
+
 						return res.raw();
 					}
 				});
