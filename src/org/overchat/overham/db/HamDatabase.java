@@ -133,45 +133,47 @@ public class HamDatabase {
 	        throws SQLException, InterruptedException {
 
 		PreparedStatement statement = null;
-
-		try {
-			if (dynamic) {
-				statement = this.connectDynamic().prepareStatement(query);
-			} else {
-				statement = this.connectStatic().prepareStatement(query);
-			}
-		} catch (ClassNotFoundException e) {
-			// TODO: logger
-			java.lang.System.out.println(e);
-			throw new SQLException("Converted ClassNotFoundException to SQLException", e);
-		}
-
-		if (boundParams != null) {
-			int paramPos = 0;
-			for (Object boundParam : boundParams) {
-				if (boundParam instanceof String) {
-					statement.setString(++paramPos, (String) boundParam);
-				} else if (boundParam instanceof Integer) {
-					statement.setInt(++paramPos, (Integer) boundParam);
-				} else {
-					throw new SQLException("Must pass String or Integer not " + boundParam.getClass().getSimpleName());
-				}
-
-				java.lang.System.out.println(String.format(
-				        "Bound %d: %s",
-				        paramPos,
-				        boundParam));
-			}
-		}
-
-		// TODO: Need re-connect loop and sleep
 		ResultSet resultSet = null;
+
 		do {
 			try {
-				resultSet = statement.executeQuery();
-			} catch (com.mysql.jdbc.exceptions.jdbc4.CommunicationsException e) {
-				// TODO logger
+				if (statement == null) {
+					if (dynamic) {
+						statement = this.connectDynamic().prepareStatement(query);
+					} else {
+						statement = this.connectStatic().prepareStatement(query);
+					}
+				}
+			} catch (ClassNotFoundException e) {
+				// TODO: logger
 				java.lang.System.out.println(e);
+				throw new SQLException("Converted ClassNotFoundException to SQLException", e);
+			}
+
+			if (boundParams != null) {
+				int paramPos = 0;
+				for (Object boundParam : boundParams) {
+					if (boundParam instanceof String) {
+						statement.setString(++paramPos, (String) boundParam);
+					} else if (boundParam instanceof Integer) {
+						statement.setInt(++paramPos, (Integer) boundParam);
+					} else {
+						throw new SQLException("Must pass String or Integer not " + boundParam.getClass().getSimpleName());
+					}
+
+					java.lang.System.out.println(String.format(
+					        "Bound %d: %s",
+					        paramPos,
+					        boundParam));
+				}
+			}
+
+			try {
+				resultSet = statement.executeQuery();
+			} catch (Exception e) {
+				this.dynamicConnection = null; // Force reconnection
+				statement = null; // Make the stamtent under the new connection
+				java.lang.System.out.println(e); // TODO logger
 			}
 
 			Thread.sleep(1000);
