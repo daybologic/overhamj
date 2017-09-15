@@ -237,6 +237,10 @@ public class QCode extends Base implements Module {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;
+		} catch (InterruptedException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
 		}
 
 		return output;
@@ -251,6 +255,10 @@ public class QCode extends Base implements Module {
 				dump.add("Q" + rs.getString("code"));
 			}
 		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		} catch (InterruptedException e) {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;

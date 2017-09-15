@@ -126,9 +126,11 @@ public class HamDatabase {
 	 * Warning! This is public for now, but direct queries will be
 	 * withdrawn in a later version, meaning you will need to subclass
 	 * TODO: Make protected
+	 * 
+	 * @throws InterruptedException
 	 */
 	public ResultSet query(final String query, final List<Object> boundParams, final Boolean dynamic)
-	        throws SQLException {
+	        throws SQLException, InterruptedException {
 
 		PreparedStatement statement = null;
 
@@ -162,23 +164,35 @@ public class HamDatabase {
 			}
 		}
 
-		ResultSet resultSet = statement.executeQuery();
+		// TODO: Need re-connect loop and sleep
+		ResultSet resultSet = null;
+		do {
+			try {
+				resultSet = statement.executeQuery();
+			} catch (com.mysql.jdbc.exceptions.jdbc4.CommunicationsException e) {
+				// TODO logger
+				java.lang.System.out.println(e);
+			}
+
+			Thread.sleep(1000);
+		} while (resultSet == null);
+
 		return resultSet;
 	}
 
-	public ResultSet query(final String query, final List<Object> boundParams) throws SQLException {
+	public ResultSet query(final String query, final List<Object> boundParams) throws SQLException, InterruptedException {
 		return query(query, boundParams, false);
 	}
 
-	public ResultSet query(final String query) throws SQLException {
+	public ResultSet query(final String query) throws SQLException, InterruptedException {
 		return query(query, null, false);
 	}
 
-	public ResultSet queryDynamic(final String query) throws SQLException {
+	public ResultSet queryDynamic(final String query) throws SQLException, InterruptedException {
 		return query(query, null, true);
 	}
 
-	public ResultSet queryDynamic(final String query, final List<Object> boundParams) throws SQLException {
+	public ResultSet queryDynamic(final String query, final List<Object> boundParams) throws SQLException, InterruptedException {
 		return query(query, boundParams, true);
 	}
 }

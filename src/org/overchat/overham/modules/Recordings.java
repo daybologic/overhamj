@@ -136,9 +136,9 @@ public class Recordings extends Base implements Module {
 		} catch (SQLException e) {
 			java.lang.System.out.println(e); // TODO: Log error
 			return null; // FIXME Need to return a real HTTP error code, not JSON
-			// } catch (IOException e) {
-			// java.lang.System.out.println(e); // TODO: Log error
-			// return null; // FIXME Need to return a real HTTP error code, not JSON
+		} catch (InterruptedException e) {
+			java.lang.System.out.println(e); // TODO: Log error
+			return null; // FIXME Need to return a real HTTP error code, not JSON
 		}
 
 		return objectStream;
@@ -175,6 +175,10 @@ public class Recordings extends Base implements Module {
 				exitCode = ExitCodes.NOT_FOUND;
 			}
 		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		} catch (InterruptedException e) {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;
@@ -255,12 +259,17 @@ public class Recordings extends Base implements Module {
 				// TODO: Log error
 				java.lang.System.out.println(e);
 				return null;
+			} catch (InterruptedException e) {
+				// TODO: Log error
+				java.lang.System.out.println(e);
+				return null;
 			}
 		}
 
 		output.accumulate("data", data);
 		output = this.buildErrorForUser(output, exitCode);
 		return output;
+
 	}
 
 	public JSONObject userStats(JSONObject output) {
@@ -280,6 +289,10 @@ public class Recordings extends Base implements Module {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;
+		} catch (InterruptedException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
 		}
 
 		// This query will get the number of available recording "right now" for anybody
@@ -290,6 +303,10 @@ public class Recordings extends Base implements Module {
 				data.put("available", rs.getString("available"));
 			}
 		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		} catch (InterruptedException e) {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;
@@ -307,6 +324,10 @@ public class Recordings extends Base implements Module {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;
+		} catch (InterruptedException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
 		}
 
 		// Query for mode distribution:
@@ -317,6 +338,10 @@ public class Recordings extends Base implements Module {
 				data.put("mode:" + rs.getString("mode"), rs.getString("count"));
 			}
 		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		} catch (InterruptedException e) {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;

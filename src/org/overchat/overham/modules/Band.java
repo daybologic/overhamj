@@ -118,6 +118,10 @@ public class Band extends Base implements Module {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;
+		} catch (InterruptedException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
 		}
 
 		return output;
@@ -183,6 +187,10 @@ public class Band extends Base implements Module {
 				rowCount++;
 			}
 		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		} catch (InterruptedException e) {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;

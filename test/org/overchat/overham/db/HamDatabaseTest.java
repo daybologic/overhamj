@@ -88,7 +88,7 @@ public class HamDatabaseTest {
 	}
 
 	@Test
-	public void test() throws SQLException, ClassNotFoundException {
+	public void test() throws SQLException, ClassNotFoundException, InterruptedException {
 		List<String> expect = new ArrayList<String>(1);
 		expect.add("Can you acknowledge receipt?");
 
