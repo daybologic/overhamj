@@ -31,7 +31,6 @@
  */
 package org.overchat.overham.modules;
 
-import java.io.InputStream;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -42,6 +41,7 @@ import java.util.Map;
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
+import org.overchat.overham.module.ReturnData;
 import org.overchat.overham.module.interfaces.Module;
 
 import com.amazonaws.services.s3.model.GetObjectRequest;
@@ -89,7 +89,7 @@ public class Recordings extends Base implements Module {
 	}
 
 	@Override
-	public InputStream callForData(String methodName, Map<String, String> methodParams) {
+	public ReturnData callForData(String methodName, Map<String, String> methodParams) {
 		JSONObject jsonObject = new JSONObject();
 		if (methodName.equals("download")) {
 			return userDownload(jsonObject, methodParams);
@@ -98,7 +98,7 @@ public class Recordings extends Base implements Module {
 		return null;
 	}
 
-	public InputStream userDownload(JSONObject output, Map<String, String> methodParams) {
+	public ReturnData userDownload(JSONObject output, Map<String, String> methodParams) {
 		List<Object> boundParams;
 		String id = methodParams.get("id");
 		S3ObjectInputStream objectStream = null;
@@ -141,7 +141,7 @@ public class Recordings extends Base implements Module {
 			return null; // FIXME Need to return a real HTTP error code, not JSON
 		}
 
-		return objectStream;
+		return new ReturnData(objectStream, "Horatio.ogg");
 	}
 
 	public JSONObject userInfo(JSONObject output, Map<String, String> methodParams) {

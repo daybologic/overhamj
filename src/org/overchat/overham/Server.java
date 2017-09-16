@@ -35,7 +35,6 @@ package org.overchat.overham;
 import static spark.Spark.get;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -50,6 +49,7 @@ import org.apache.commons.lang.StringUtils;
 import org.overchat.overham.config.Configuration;
 import org.overchat.overham.db.HamDatabase;
 import org.overchat.overham.module.Loader;
+import org.overchat.overham.module.ReturnData;
 import org.overchat.overham.module.interfaces.Module;
 import org.reflections.Reflections;
 import org.reflections.scanners.ResourcesScanner;
@@ -203,23 +203,23 @@ public class Server {
 					} else {
 						int singleByte;
 						int byteCount = 0;
-						InputStream inputStream = moduleLookup(moduleName).callForData(methodName, requestParams);
-						if (null == inputStream) {
+						ReturnData returnData = moduleLookup(moduleName).callForData(methodName, requestParams);
+						if (null == returnData) {
 							return null;
 						}
 
-						res.raw().addHeader("Content-Disposition", "attachment; filename=\"" + "FIXME-3.ogg" + "\"");
+						res.raw().addHeader("Content-Disposition", "attachment; filename=\"" + returnData.fileName + "\"");
 						res.raw().addHeader("Accept-Ranges", "none");
 						res.raw().addHeader("Cache-Control", "no-cache");
 						res.raw().addHeader("MIME-Version", "1.0");
 						res.raw().addHeader("Content-Transfer-Encoding", "binary");
 
-						while ((singleByte = inputStream.read()) > -1) {
+						while ((singleByte = returnData.inputStream.read()) > -1) {
 							res.raw().getOutputStream().write(singleByte);
 							byteCount++;
 						}
 						res.raw().setContentLength(byteCount);
-						inputStream.close();
+						returnData.inputStream.close();
 
 						res.raw().flushBuffer();
 						res.raw().getOutputStream().close();

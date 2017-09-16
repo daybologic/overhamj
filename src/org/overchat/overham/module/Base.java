@@ -37,7 +37,6 @@
  */
 package org.overchat.overham.module;
 
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -131,7 +130,7 @@ public abstract class Base {
 		return null;
 	}
 
-	public InputStream callForData(final String methodName, Map<String, String> requestParams) {
+	public ReturnData callForData(final String methodName, Map<String, String> requestParams) {
 		java.lang.System.out.println("Whoops hit callForData() in Base");
 		return null;
 	}
