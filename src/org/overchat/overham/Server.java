@@ -180,6 +180,7 @@ public class Server {
 		return sb.toString();
 	}
 
+	@SuppressWarnings("deprecation")
 	public void init() {
 		List<String> modules = this.modules();
 		for (final String moduleName : modules) { // First letter is uppercase
@@ -203,26 +204,33 @@ public class Server {
 					} else {
 						int singleByte;
 						int byteCount = 0;
+
 						ReturnData returnData = moduleLookup(moduleName).callForData(methodName, requestParams);
 						if (null == returnData) {
+							java.lang.System.out.println("FIXME: Sack off returning null");
 							return null;
 						}
 
-						res.raw().addHeader("Content-Disposition", "attachment; filename=\"" + returnData.fileName + "\"");
-						res.raw().addHeader("Accept-Ranges", "none");
-						res.raw().addHeader("Cache-Control", "no-cache");
-						res.raw().addHeader("MIME-Version", "1.0");
-						res.raw().addHeader("Content-Transfer-Encoding", "binary");
-
-						while ((singleByte = returnData.inputStream.read()) > -1) {
-							res.raw().getOutputStream().write(singleByte);
-							byteCount++;
+						res.raw().setStatus(returnData.httpStatus.code, returnData.httpStatus.formatMessage());
+						if (returnData.fileName != null) {
+							res.raw().addHeader("Content-Disposition", "attachment; filename=\"" + returnData.fileName + "\"");
+							res.raw().addHeader("Accept-Ranges", "none");
+							res.raw().addHeader("Cache-Control", "no-cache");
+							res.raw().addHeader("MIME-Version", "1.0");
+							res.raw().addHeader("Content-Transfer-Encoding", "binary");
 						}
-						res.raw().setContentLength(byteCount);
-						returnData.inputStream.close();
 
-						res.raw().flushBuffer();
-						res.raw().getOutputStream().close();
+						if (returnData.inputStream != null) {
+							while ((singleByte = returnData.inputStream.read()) > -1) {
+								res.raw().getOutputStream().write(singleByte);
+								byteCount++;
+							}
+							res.raw().setContentLength(byteCount);
+							returnData.inputStream.close();
+
+							res.raw().flushBuffer();
+							res.raw().getOutputStream().close();
+						}
 
 						return res.raw();
 					}

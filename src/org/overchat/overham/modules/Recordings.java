@@ -40,6 +40,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.overchat.overham.HTTPStatus;
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
@@ -122,8 +123,10 @@ public class Recordings extends Base implements Module {
 			if (rs.next()) {
 				if (!rs.getBoolean("public")) { // Recording is restricted
 					output = this.buildErrorForUser(output, ExitCodes.FORBIDDEN_ARTIFACT);
-				} else if (rs.getDate("uploaded") == null) { // Recording hasnot been loaded
+					return new ReturnData(null, null, new HTTPStatus(403, ExitCodes.FORBIDDEN_ARTIFACT));
+				} else if (rs.getDate("uploaded") == null) { // Recording has not been uploaded
 					output = this.buildErrorForUser(output, ExitCodes.TRY_LATER);
+					return new ReturnData(null, null, new HTTPStatus(501, ExitCodes.TRY_LATER));
 				} else {
 					final String bucketName = "19ece944-89d6-11e7-a14b-a413fd9bf184";
 
@@ -134,17 +137,17 @@ public class Recordings extends Base implements Module {
 
 					Path p4 = FileSystems.getDefault().getPath(rs.getString("transcodedPath"));
 					fileName = p4.getFileName().toString();
-					output = this.buildErrorForUser(output, ExitCodes.UNIMPLEMENTED);
 				}
-			} else { // Nothing returned, so the metadata must be missing; We'll use a 404 for this one day FIXME
+			} else { // Nothing returned, so the metadata must be missing
 				output = this.buildErrorForUser(output, ExitCodes.NOT_FOUND);
+				return new ReturnData(null, null, new HTTPStatus(404, ExitCodes.MISSING));
 			}
 		} catch (SQLException e) {
 			java.lang.System.out.println(e); // TODO: Log error
-			return null; // FIXME Need to return a real HTTP error code, not JSON
+			return new ReturnData(null, null, new HTTPStatus(502, ExitCodes.FAILURE));
 		} catch (InterruptedException e) {
 			java.lang.System.out.println(e); // TODO: Log error
-			return null; // FIXME Need to return a real HTTP error code, not JSON
+			return new ReturnData(null, null, new HTTPStatus(500, ExitCodes.FAILURE));
 		}
 
 		return new ReturnData(objectStream, fileName);
