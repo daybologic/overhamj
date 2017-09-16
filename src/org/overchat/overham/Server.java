@@ -208,17 +208,17 @@ public class Server {
 							return null;
 						}
 
-						res.raw().addHeader("Content-Disposition", "attachment; filename=\"" + "FIXME-2.ogg" + "\"");
+						res.raw().addHeader("Content-Disposition", "attachment; filename=\"" + "FIXME-3.ogg" + "\"");
 						res.raw().addHeader("Accept-Ranges", "none");
 						res.raw().addHeader("Cache-Control", "no-cache");
 						res.raw().addHeader("MIME-Version", "1.0");
 						res.raw().addHeader("Content-Transfer-Encoding", "binary");
-						res.raw().setContentLength(byteCount);
 
 						while ((singleByte = inputStream.read()) > -1) {
 							res.raw().getOutputStream().write(singleByte);
 							byteCount++;
 						}
+						res.raw().setContentLength(byteCount);
 						inputStream.close();
 
 						res.raw().flushBuffer();
