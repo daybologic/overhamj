@@ -31,6 +31,8 @@
  */
 package org.overchat.overham.modules;
 
+import java.nio.file.FileSystems;
+import java.nio.file.Path;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -102,6 +104,8 @@ public class Recordings extends Base implements Module {
 		List<Object> boundParams;
 		String id = methodParams.get("id");
 		S3ObjectInputStream objectStream = null;
+		String fileName = null;
+
 		final String q = "SELECT public,uploaded,transcodedPath FROM ic7100voice voice, ic7100voiceExtra extra "
 		        + "WHERE voice.id=extra.id AND voice.id = ?";
 
@@ -127,7 +131,9 @@ public class Recordings extends Base implements Module {
 					S3Object s3Object = this.owner.getS3Client().getObject(new GetObjectRequest(bucketName, id));
 					java.lang.System.out.println(s3Object);
 					objectStream = s3Object.getObjectContent();
-					// s3Object.close();
+
+					Path p4 = FileSystems.getDefault().getPath(rs.getString("transcodedPath"));
+					fileName = p4.getFileName().toString();
 					output = this.buildErrorForUser(output, ExitCodes.UNIMPLEMENTED);
 				}
 			} else { // Nothing returned, so the metadata must be missing; We'll use a 404 for this one day FIXME
@@ -141,7 +147,7 @@ public class Recordings extends Base implements Module {
 			return null; // FIXME Need to return a real HTTP error code, not JSON
 		}
 
-		return new ReturnData(objectStream, "Horatio.ogg");
+		return new ReturnData(objectStream, fileName);
 	}
 
 	public JSONObject userInfo(JSONObject output, Map<String, String> methodParams) {
