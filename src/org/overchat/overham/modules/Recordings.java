@@ -123,7 +123,7 @@ public class Recordings extends Base implements Module {
 			if (rs.next()) {
 				if (!rs.getBoolean("public")) { // Recording is restricted
 					output = this.buildErrorForUser(output, ExitCodes.FORBIDDEN_ARTIFACT);
-					return new ReturnData(null, null, new HTTPStatus(403, ExitCodes.FORBIDDEN_ARTIFACT));
+					return new ReturnData(null, null, new HTTPStatus(451, ExitCodes.FORBIDDEN_ARTIFACT));
 				} else if (rs.getDate("uploaded") == null) { // Recording has not been uploaded
 					output = this.buildErrorForUser(output, ExitCodes.TRY_LATER);
 					return new ReturnData(null, null, new HTTPStatus(501, ExitCodes.TRY_LATER));
