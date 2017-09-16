@@ -172,7 +172,7 @@ public class HamDatabase {
 				resultSet = statement.executeQuery();
 			} catch (Exception e) {
 				this.dynamicConnection = null; // Force reconnection
-				statement = null; // Make the stamtent under the new connection
+				statement = null; // Make the statement under the new connection
 				java.lang.System.out.println(e); // TODO logger
 			}
 

@@ -373,7 +373,7 @@ public class Recordings extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.registerUserMethod("download", "audio/ogg");
+		this.registerUserMethod("download", "application/octet-stream");
 		this.registerUserMethod("info", null);
 		this.registerUserMethod("search", null);
 		this.registerUserMethod("stats", null);

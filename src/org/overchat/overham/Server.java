@@ -32,7 +32,6 @@
 
 package org.overchat.overham;
 
-import static spark.Spark.after;
 import static spark.Spark.get;
 
 import java.io.IOException;
@@ -192,6 +191,7 @@ public class Server {
 				String routePath = buildRoutePath(moduleName, methodName);
 				final String methodMimeType = module.getUserMethodMimeType(methodName);
 				java.lang.System.out.println("Created route path: " + routePath + " (" + methodMimeType + ")");
+
 				get(routePath, (req, res) -> { // This Lambda requires Java 1.8
 					Map<String, String> requestParams = new HashMap<String, String>();
 					Set<String> argNames = req.queryParams();
@@ -207,27 +207,25 @@ public class Server {
 						if (null == inputStream) {
 							return null;
 						}
+
+						res.raw().addHeader("Content-Disposition", "attachment; filename=\"" + "FIXME-2.ogg" + "\"");
+						res.raw().addHeader("Accept-Ranges", "none");
+						res.raw().addHeader("Cache-Control", "no-cache");
+						res.raw().addHeader("MIME-Version", "1.0");
+						res.raw().addHeader("Content-Transfer-Encoding", "binary");
+						res.raw().setContentLength(byteCount);
+
 						while ((singleByte = inputStream.read()) > -1) {
 							res.raw().getOutputStream().write(singleByte);
 							byteCount++;
 						}
 						inputStream.close();
 
-						// There headers don't work
-						res.raw().setHeader("Content-Transfer-Encoding", "binary");
-						res.raw().setHeader("Content-Disposition", "attachment; filename=\"" + "FIXME.ogg\"");
-
-						res.raw().setContentLength(byteCount);
-
-						res.raw().getOutputStream().flush();
+						res.raw().flushBuffer();
 						res.raw().getOutputStream().close();
 
 						return res.raw();
 					}
-				});
-				after(routePath, (req, res) -> {
-					res.type(methodMimeType);
-					// res.raw();
 				});
 			}
 		}
