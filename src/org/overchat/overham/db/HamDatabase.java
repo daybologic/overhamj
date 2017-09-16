@@ -106,15 +106,11 @@ public class HamDatabase {
 		if (null == this.dynamicConnection) {
 			Section section = config.getSection("db");
 
-			String dbName = "bucket_manager_2e0eol"; // TODO: Use config file
-			String dbHost = "hood.daybologic.co.uk"; // TODO: Use config file
-
-			java.lang.System.out.println("Password: " + section.get("password"));
 			this.dynamicConnection = DriverManager.getConnection(String.format(
 			        "jdbc:mysql://%s/%s?user=%s&password=%s",
-			        dbHost,
-			        dbName,
-			        "bucketman_2e0eol", // TODO: Use config and use another, readonly user, for security.
+			        section.get("host"),
+			        section.get("name"),
+			        section.get("user"),
 			        section.get("password")));
 
 		}
