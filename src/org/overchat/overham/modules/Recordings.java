@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.overchat.overham.HTTPStatus;
+import org.overchat.overham.Response;
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
 import org.overchat.overham.module.ExitCodes;
@@ -106,17 +107,24 @@ public class Recordings extends Base implements Module {
 		String id = methodParams.get("id");
 		S3ObjectInputStream objectStream = null;
 		String fileName = null;
+		List<String> implemented = new ArrayList<String>(1);
+		Response implementedResponse;
 
 		final String q = "SELECT public,uploaded,transcodedPath FROM ic7100voice voice, ic7100voiceExtra extra "
 		        + "WHERE voice.id=extra.id AND voice.id = ?";
 
-		if (id == null) {
-			// output = this.buildErrorForUser(output, ExitCodes.MISSING);
-			// return output;
-			return null; // FIXME Need to return a real HTTP error code, not JSON
+		if (null == id || 0 == id.length()) {
+			return new ReturnData(null, null, new HTTPStatus(400, ExitCodes.MISSING));
 		} else {
 			boundParams = new ArrayList<Object>(1);
 			boundParams.add(id);
+		}
+
+		implemented.add("id");
+		implementedResponse = this.checkUnimplemented(methodParams, implemented);
+		if (!implementedResponse.success) {
+			java.lang.System.out.println(String.format("'%s' is not implemented", implementedResponse.what));
+			return new ReturnData(null, null, new HTTPStatus(412, ExitCodes.UNIMPLEMENTED));
 		}
 
 		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q, boundParams)) {

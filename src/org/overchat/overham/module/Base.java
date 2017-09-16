@@ -42,6 +42,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.overchat.overham.Response;
 import org.overchat.overham.Server;
 
 import net.sf.json.JSONObject;
@@ -143,5 +144,17 @@ public abstract class Base {
 
 	public String getUserMethodMimeType(final String methodName) {
 		return this.userMethodMimeMap.get(methodName);
+	}
+
+	protected Response checkUnimplemented(final Map<String, String> methodParams, List<String> implementedList) {
+		for (String methodParam : methodParams.keySet()) {
+			if (implementedList.contains(methodParam)) {
+				continue;
+			}
+
+			return new Response(false, methodParam);
+		}
+
+		return new Response(true);
 	}
 }
