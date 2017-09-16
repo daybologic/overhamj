@@ -199,6 +199,10 @@ public class Server {
 					for (String argName : argNames) {
 						requestParams.put(argName, req.queryParams(argName));
 					}
+
+					res.raw().setCharacterEncoding("utf-8");
+					res.raw().addHeader("Content-Type", methodMimeType);
+
 					if (methodMimeType.equals("application/json")) {
 						return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
 					} else {
