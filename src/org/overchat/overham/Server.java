@@ -186,7 +186,7 @@ public class Server {
 			Module module = this.moduleLookup(moduleName);
 			if (module == null)
 				continue;
-			List<String> methods = module.calls(); // TODO: Differing return types
+			List<String> methods = module.calls();
 			for (final String methodName : methods) {
 				String routePath = buildRoutePath(moduleName, methodName);
 				final String methodMimeType = module.getUserMethodMimeType(methodName);
