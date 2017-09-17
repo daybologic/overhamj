@@ -41,6 +41,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.overchat.overham.Response;
 import org.overchat.overham.Server;
@@ -156,5 +157,15 @@ public abstract class Base {
 		}
 
 		return new Response(true);
+	}
+
+	protected boolean validateUUID(final String id) {
+		try {
+			UUID.fromString(id);
+		} catch (IllegalArgumentException e) {
+			return false;
+		}
+
+		return true;
 	}
 }

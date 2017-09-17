@@ -116,8 +116,12 @@ public class Recordings extends Base implements Module {
 		if (null == id || 0 == id.length()) {
 			return new ReturnData(null, null, new HTTPStatus(400, ExitCodes.MISSING));
 		} else {
-			boundParams = new ArrayList<Object>(1);
-			boundParams.add(id);
+			if (this.validateUUID(id)) {
+				boundParams = new ArrayList<Object>(1);
+				boundParams.add(id);
+			} else {
+				return new ReturnData(null, null, new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT));
+			}
 		}
 
 		implemented.add("id");
