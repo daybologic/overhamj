@@ -168,4 +168,8 @@ public abstract class Base {
 
 		return true;
 	}
+
+	protected String isoDate(final String dateTime) {
+		return dateTime.substring(0, 19);
+	}
 }

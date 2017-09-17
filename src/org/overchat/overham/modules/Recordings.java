@@ -304,7 +304,7 @@ public class Recordings extends Base implements Module {
 			while (rs.next()) {
 				data.put("uploadedCount", rs.getString("uploadedCount"));
 				data.put("totalCount", rs.getString("totalCount"));
-				data.put("lastDump", rs.getString("lastDump"));
+				data.put("lastDump", this.isoDate(rs.getString("lastDump")));
 			}
 		} catch (SQLException e) {
 			// TODO: Log error
@@ -338,8 +338,8 @@ public class Recordings extends Base implements Module {
 		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
 		                "SELECT MIN(whenStart) earliest, MAX(whenStart) latest, SUM(msLength) totalTimeSecs, AVG(msLength) avgLengthSecs FROM ic7100voiceExtra")) {
 			while (rs.next()) {
-				data.put("earliest", rs.getString("earliest"));
-				data.put("latest", rs.getString("latest"));
+				data.put("earliest", this.isoDate(rs.getString("earliest")));
+				data.put("latest", this.isoDate(rs.getString("latest")));
 			}
 		} catch (SQLException e) {
 			// TODO: Log error
@@ -356,7 +356,10 @@ public class Recordings extends Base implements Module {
 		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
 		                "SELECT COUNT(mode) `count`, `mode` FROM ic7100voiceExtra GROUP BY mode ORDER by `count`")) {
 			while (rs.next()) {
-				data.put("mode:" + rs.getString("mode"), rs.getString("count"));
+				final String mode = rs.getString("mode");
+				if (0 == mode.length())
+					continue;
+				data.put("mode:" + mode, rs.getString("count"));
 			}
 		} catch (SQLException e) {
 			// TODO: Log error
