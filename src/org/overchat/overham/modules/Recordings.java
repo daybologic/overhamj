@@ -44,6 +44,7 @@ import org.overchat.overham.HTTPStatus;
 import org.overchat.overham.Response;
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.ReturnData;
 import org.overchat.overham.module.interfaces.Module;
@@ -83,8 +84,6 @@ public class Recordings extends Base implements Module {
 
 		if (methodName.equals("stats")) {
 			return userStats(jsonObject);
-		} else if (methodName.equals("search")) {
-			return userSearch(jsonObject, methodParams);
 		} else if (methodName.equals("info")) {
 			return userInfo(jsonObject, methodParams);
 		}
@@ -97,6 +96,8 @@ public class Recordings extends Base implements Module {
 		JSONObject jsonObject = new JSONObject();
 		if (methodName.equals("download")) {
 			return userDownload(jsonObject, methodParams);
+		} else if (methodName.equals("search")) {
+			return userSearch(jsonObject, methodParams);
 		}
 
 		return null;
@@ -211,7 +212,7 @@ public class Recordings extends Base implements Module {
 	}
 
 	// FIXME: Need to ensure all criteria are integer, for security
-	public JSONObject userSearch(JSONObject output, Map<String, String> methodParams) {
+	public ReturnData userSearch(JSONObject output, Map<String, String> methodParams) {
 		List<Object> boundParams = new ArrayList<Object>();
 		String hzFreq = methodParams.get("hzFreq"); // A string in the form "lowest-highest"
 		String when = methodParams.get("when"); // A string in the form "earliest-latest"
@@ -226,8 +227,7 @@ public class Recordings extends Base implements Module {
 		if (hzFreq != null) { // Optional
 			int dashSep = hzFreq.indexOf("-");
 			if (dashSep == -1) { // Oops, you didn't put a hyphen for the frequency lower-upper
-				output = this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT);
-				return output;
+				return new ReturnData(this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT), new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT));
 			}
 			String lowest = hzFreq.substring(0, dashSep);
 			String highest = hzFreq.substring(dashSep + 1, hzFreq.length());
@@ -243,8 +243,7 @@ public class Recordings extends Base implements Module {
 		if (when != null) { // Optional
 			int dashSep = when.indexOf("-");
 			if (dashSep == -1) { // Oops
-				output = this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT);
-				return output;
+				return new ReturnData(this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT), new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT));
 			}
 			String earliest = when.substring(0, dashSep);
 			String latest = when.substring(dashSep + 1, when.length());
@@ -256,7 +255,8 @@ public class Recordings extends Base implements Module {
 		q.append("ORDER BY whenStart LIMIT 1000");
 
 		if (boundParams.size() == 0) {
-			exitCode = ExitCodes.MISSING; // You didn't specify enough to build a query
+			// exitCode = ExitCodes.MISSING; // You didn't specify enough to build a query
+			return new ReturnData(null, null, new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT));
 		} else {
 			try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q.toString(), boundParams)) {
 				rs.last();
@@ -289,7 +289,7 @@ public class Recordings extends Base implements Module {
 
 		output.accumulate("data", data);
 		output = this.buildErrorForUser(output, exitCode);
-		return output;
+		return new ReturnData(output, new HTTPStatus(200, exitCode));
 
 	}
 
@@ -397,10 +397,10 @@ public class Recordings extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.registerUserMethod("download", "application/octet-stream");
-		this.registerUserMethod("info", null);
-		this.registerUserMethod("search", null);
-		this.registerUserMethod("stats", null);
+		this.registerUserMethod("download", "application/octet-stream", CallStyle.RETURN_DATA);
+		this.registerUserMethod("info", null, CallStyle.RETURN_DATA);
+		this.registerUserMethod("search", null, CallStyle.RETURN_DATA);
+		this.registerUserMethod("stats", null, CallStyle.RETURN_DATA);
 	}
 
 }

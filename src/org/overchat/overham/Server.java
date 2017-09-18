@@ -48,6 +48,7 @@ import java.util.regex.Pattern;
 import org.apache.commons.lang.StringUtils;
 import org.overchat.overham.config.Configuration;
 import org.overchat.overham.db.HamDatabase;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.Loader;
 import org.overchat.overham.module.ReturnData;
 import org.overchat.overham.module.interfaces.Module;
@@ -203,7 +204,7 @@ public class Server {
 					res.raw().setCharacterEncoding("utf-8");
 					res.raw().addHeader("Content-Type", methodMimeType);
 
-					if (methodMimeType.equals("application/json")) {
+					if (CallStyle.LEGACY == moduleLookup(moduleName).getUserMethodCallStyle(methodName)) {
 						return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
 					} else {
 						int singleByte;

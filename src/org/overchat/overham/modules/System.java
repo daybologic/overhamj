@@ -38,6 +38,7 @@ import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 
@@ -137,9 +138,9 @@ public class System extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.registerUserMethod("modules", null);
-		this.registerUserMethod("uptime", null);
-		this.registerUserMethod("error", null);
-		this.registerUserMethod("ping", null);
+		this.registerUserMethod("modules", null, CallStyle.LEGACY);
+		this.registerUserMethod("uptime", null, CallStyle.LEGACY);
+		this.registerUserMethod("error", null, CallStyle.LEGACY);
+		this.registerUserMethod("ping", null, CallStyle.LEGACY);
 	}
 }

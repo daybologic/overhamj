@@ -42,6 +42,7 @@ import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.interfaces.Module;
 
 import net.sf.json.JSONObject;
@@ -76,6 +77,6 @@ public class Dummy extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.registerUserMethod("noop", null);
+		this.registerUserMethod("noop", null, CallStyle.LEGACY);
 	}
 }

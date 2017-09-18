@@ -41,6 +41,7 @@ import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 
@@ -77,8 +78,8 @@ public class Band extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.registerUserMethod("lookup", null);
-		this.registerUserMethod("search", null);
+		this.registerUserMethod("lookup", null, CallStyle.LEGACY);
+		this.registerUserMethod("search", null, CallStyle.LEGACY);
 	}
 
 	/**

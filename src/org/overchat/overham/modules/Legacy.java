@@ -50,6 +50,7 @@ import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.interfaces.Module;
 
 import net.sf.json.JSONArray;
@@ -130,7 +131,7 @@ public class Legacy extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.registerUserMethod("passthru", null);
+		this.registerUserMethod("passthru", null, CallStyle.LEGACY);
 	}
 
 	private static String readAll(Reader rd) throws IOException {

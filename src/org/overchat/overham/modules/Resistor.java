@@ -43,6 +43,7 @@ import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 import org.overchat.overham.modules.resistor.Color;
@@ -130,7 +131,7 @@ public class Resistor extends Base implements Module {
 	public void init(Server server) {
 		super.init(server);
 		this.encoder = new Encoder();
-		this.registerUserMethod("encode", null);
-		this.registerUserMethod("decode", null);
+		this.registerUserMethod("encode", null, CallStyle.LEGACY);
+		this.registerUserMethod("decode", null, CallStyle.LEGACY);
 	}
 }

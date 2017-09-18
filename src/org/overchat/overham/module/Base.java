@@ -67,10 +67,13 @@ public abstract class Base {
 
 	/**
 	 * The userMethodMimeMap describes the MIME type presented to the client
-	 * and may affect the way the module call is made in terms of the expected
-	 * return type.
 	 */
 	private Map<String, String> userMethodMimeMap;
+
+	/**
+	 * The userMethodCallStyleMap will be phased out as all modules convert to use org.overchat.overham.module.ReturnData
+	 */
+	private Map<String, CallStyle> userMethodCallStyleMap;
 
 	/**
 	 * Module initialization routine (used instead of a standard constructor).
@@ -85,6 +88,7 @@ public abstract class Base {
 		this.owner = server;
 		this.userMethodMap = new HashMap<String, Integer>();
 		this.userMethodMimeMap = new HashMap<String, String>();
+		this.userMethodCallStyleMap = new HashMap<String, CallStyle>();
 	}
 
 	public List<String> calls() {
@@ -137,7 +141,7 @@ public abstract class Base {
 		return null;
 	}
 
-	protected void registerUserMethod(final String methodName, final String mimeType) {
+	protected void registerUserMethod(final String methodName, final String mimeType, final CallStyle callStyle) {
 		final String defaultMimeType = "application/json";
 		this.userMethodMap.put(methodName, null);
 		this.userMethodMimeMap.put(methodName, mimeType == null ? defaultMimeType : mimeType);
@@ -145,6 +149,10 @@ public abstract class Base {
 
 	public String getUserMethodMimeType(final String methodName) {
 		return this.userMethodMimeMap.get(methodName);
+	}
+
+	public CallStyle getUserMethodCallStyle(final String methodName) {
+		return this.userMethodCallStyleMap.get(methodName);
 	}
 
 	protected Response checkUnimplemented(final Map<String, String> methodParams, List<String> implementedList) {

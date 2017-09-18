@@ -43,6 +43,7 @@ import java.util.Set;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 import org.overchat.overham.modules.qcode.Authority;
@@ -272,9 +273,9 @@ public class QCode extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.registerUserMethod("validate", null);
-		this.registerUserMethod("authority", null);
-		this.registerUserMethod("lookup", null);
-		this.registerUserMethod("dump", null);
+		this.registerUserMethod("validate", null, CallStyle.LEGACY);
+		this.registerUserMethod("authority", null, CallStyle.LEGACY);
+		this.registerUserMethod("lookup", null, CallStyle.LEGACY);
+		this.registerUserMethod("dump", null, CallStyle.LEGACY);
 	}
 }

@@ -42,6 +42,7 @@ import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.interfaces.Module;
 
 import net.sf.json.JSONObject;
@@ -105,7 +106,7 @@ public class Callsign extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.registerUserMethod("info", null);
-		this.registerUserMethod("validate", null);
+		this.registerUserMethod("info", null, CallStyle.LEGACY);
+		this.registerUserMethod("validate", null, CallStyle.LEGACY);
 	}
 }
