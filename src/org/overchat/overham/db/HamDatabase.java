@@ -44,11 +44,12 @@ import org.ini4j.Profile.Section;
 import org.overchat.overham.config.Configuration;
 
 /**
+ * The HamDatabase is a shared module, accessible to modules, via the Server,
+ * for resolving static data, which does not change at run-time, such as QCode
+ * meanings or country information.  In the future, we may provide a databases
+ * package, and provide other types of database, such as cached information from QRZ.com
+ *
  * @author duncan.palmer
- *         The HamDatabase is a shared module, accessible to modules, via the Server,
- *         for resolving static data, which does not change at run-time, such as QCode
- *         meanings or country information. In the future, we may provide a databases
- *         package, and provide other types of database, such as cached information from QRZ.com
  */
 public class HamDatabase {
 
@@ -107,12 +108,12 @@ public class HamDatabase {
 			Section section = config.getSection("db");
 
 			this.dynamicConnection = DriverManager.getConnection(String.format(
-			        "jdbc:mysql://%s/%s?user=%s&password=%s",
-			        section.get("host"),
-			        section.get("name"),
-			        section.get("user"),
-			        section.get("password")));
-
+				"jdbc:mysql://%s/%s?user=%s&password=%s",
+				section.get("host"),
+				section.get("name"),
+				section.get("user"),
+				section.get("password")
+			));
 		}
 
 		return this.dynamicConnection;
@@ -122,7 +123,7 @@ public class HamDatabase {
 	 * Warning! This is public for now, but direct queries will be
 	 * withdrawn in a later version, meaning you will need to subclass
 	 * TODO: Make protected
-	 * 
+	 *
 	 * @throws InterruptedException
 	 */
 	public ResultSet query(final String query, final List<Object> boundParams, final Boolean dynamic)
@@ -158,9 +159,10 @@ public class HamDatabase {
 					}
 
 					java.lang.System.out.println(String.format(
-					        "Bound %d: %s",
-					        paramPos,
-					        boundParam));
+						"Bound %d: %s",
+						paramPos,
+						boundParam
+					));
 				}
 			}
 

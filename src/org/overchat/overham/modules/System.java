@@ -45,8 +45,8 @@ import org.overchat.overham.module.interfaces.Module;
 import net.sf.json.JSONObject;
 
 /**
- * This is the System module. This provides basic services which are not
- * related to amateur radio. It allows remote shutdown, service health checking,
+ * This is the System module.  This provides basic services which are not
+ * related to amateur radio.  It allows remote shutdown, service health checking,
  * uptime, and system information.
  *
  * @author duncan.palmer

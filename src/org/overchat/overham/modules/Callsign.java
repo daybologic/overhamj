@@ -55,7 +55,7 @@ public class Callsign extends Base implements Module {
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
 	 * user requested to call. A JSON structure is returned.
-	 * 
+	 *
 	 * @param methodName
 	 * @param methodParams
 	 */
@@ -73,7 +73,7 @@ public class Callsign extends Base implements Module {
 	/**
 	 * Call the info function and return information about a callsign.
 	 * Returns a JSON structure.
-	 * 
+	 *
 	 * @param output
 	 * @param methodParams
 	 */
@@ -86,7 +86,7 @@ public class Callsign extends Base implements Module {
 	/**
 	 * Call the validate function and return information about a callsign.
 	 * Returns a JSON structure.
-	 * 
+	 *
 	 * @param output
 	 * @param methodParams
 	 */
@@ -100,7 +100,7 @@ public class Callsign extends Base implements Module {
 	 * Initialize the module (called by Server after loading).
 	 * Should not be called subsequently.
 	 * Automagically sets the owner field
-	 * 
+	 *
 	 * @param server
 	 */
 	@Override

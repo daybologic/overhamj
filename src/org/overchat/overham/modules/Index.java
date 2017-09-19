@@ -61,8 +61,8 @@ public class Index extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
-	 * user requested to call. A JSON structure is returned.
-	 * 
+	 * user requested to call.  A JSON structure is returned.
+	 *
 	 * @param name
 	 */
 	@Override
@@ -88,8 +88,7 @@ public class Index extends Base implements Module {
 		List<String> moduleNames = owner.modules();
 		for (String moduleName : moduleNames) {
 			Module module = owner.moduleLookup(moduleName);
-			if (module == null)
-				continue;
+			if (module == null) continue;
 			List<String> callNames = module.calls();
 			for (String callName : callNames) {
 				routeList.add(owner.buildRoutePath(moduleName, callName));

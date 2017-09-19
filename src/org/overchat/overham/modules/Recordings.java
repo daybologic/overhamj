@@ -56,26 +56,22 @@ import com.amazonaws.services.s3.model.S3ObjectInputStream;
 import net.sf.json.JSONObject;
 
 /**
- * This is the Recordings module. This provides search and download facilities for
+ * This is the Recordings module.  This provides search and download facilities for
  * the many thousands of amateur radio recordings the project has made since 2016.
  *
  * The facilities include date, frequency and mode searches.
- * 
+ *
  * @author duncan.palmer
  */
 public class Recordings extends Base implements Module {
 
-	/**
-	 * 
-	 */
 	public Recordings() {
-		// TODO Auto-generated constructor stub
 	}
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
 	 * user requested to call. A JSON structure is returned.
-	 * 
+	 *
 	 * @param methodName
 	 */
 	@Override
@@ -112,7 +108,7 @@ public class Recordings extends Base implements Module {
 		Response implementedResponse;
 
 		final String q = "SELECT public,uploaded,transcodedPath FROM ic7100voice voice, ic7100voiceExtra extra "
-		        + "WHERE voice.id=extra.id AND voice.id = ?";
+		    + "WHERE voice.id=extra.id AND voice.id = ?";
 
 		if (null == id || 0 == id.length()) {
 			return new ReturnData(null, null, new HTTPStatus(400, ExitCodes.MISSING));
@@ -227,7 +223,10 @@ public class Recordings extends Base implements Module {
 		if (hzFreq != null) { // Optional
 			int dashSep = hzFreq.indexOf("-");
 			if (dashSep == -1) { // Oops, you didn't put a hyphen for the frequency lower-upper
-				return new ReturnData(this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT), new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT));
+				return new ReturnData(
+					this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT),
+					new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT)
+				);
 			}
 			String lowest = hzFreq.substring(0, dashSep);
 			String highest = hzFreq.substring(dashSep + 1, hzFreq.length());
@@ -243,7 +242,10 @@ public class Recordings extends Base implements Module {
 		if (when != null) { // Optional
 			int dashSep = when.indexOf("-");
 			if (dashSep == -1) { // Oops
-				return new ReturnData(this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT), new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT));
+				return new ReturnData(
+					this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT),
+					new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT)
+				);
 			}
 			String earliest = when.substring(0, dashSep);
 			String latest = when.substring(dashSep + 1, when.length());
@@ -290,17 +292,24 @@ public class Recordings extends Base implements Module {
 		output.accumulate("data", data);
 		output = this.buildErrorForUser(output, exitCode);
 		return new ReturnData(output, new HTTPStatus(200, exitCode));
-
 	}
 
 	public JSONObject userStats(JSONObject output) {
 		Map<String, String> data = new HashMap<String, String>(3);
+		final String q = "SELECT COUNT(uploaded) uploadedCount,COUNT(id) totalCount, MAX(mtime) " +
+		    "lastDump FROM ic7100voice";
+
+		final String q2 = "SELECT COUNT(public) available FROM ic7100voice voice, ic7100voiceExtra extra " +
+		    "WHERE voice.id=extra.id AND public != 0 AND uploaded != 0";
+
+		final String q3 = "SELECT MIN(whenStart) earliest, MAX(whenStart) latest, " +
+		    "SUM(msLength) totalTimeSecs, AVG(msLength) avgLengthSecs FROM ic7100voiceExtra";
+
+		final String q4 = "SELECT COUNT(mode) `count`, `mode` FROM ic7100voiceExtra GROUP BY mode ORDER by `count`";
 
 		// This query fetches the number of uploaded recordings, the total number in the DB and the last time
 		// the admin dumped some files from any radio.
-		try (
-		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
-		                "SELECT COUNT(uploaded) uploadedCount,COUNT(id) totalCount, MAX(mtime) lastDump FROM ic7100voice")) {
+		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q)) {
 			while (rs.next()) {
 				data.put("uploadedCount", rs.getString("uploadedCount"));
 				data.put("totalCount", rs.getString("totalCount"));
@@ -318,8 +327,7 @@ public class Recordings extends Base implements Module {
 
 		// This query will get the number of available recording "right now" for anybody
 		try (
-		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
-		                "SELECT COUNT(public) available FROM ic7100voice voice, ic7100voiceExtra extra WHERE voice.id=extra.id AND public != 0 AND uploaded != 0")) {
+		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(q2)) {
 			while (rs.next()) {
 				data.put("available", rs.getString("available"));
 			}
@@ -334,9 +342,7 @@ public class Recordings extends Base implements Module {
 		}
 
 		// This query gets averages about metadata only, and other useful facts
-		try (
-		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
-		                "SELECT MIN(whenStart) earliest, MAX(whenStart) latest, SUM(msLength) totalTimeSecs, AVG(msLength) avgLengthSecs FROM ic7100voiceExtra")) {
+		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q3)) {
 			while (rs.next()) {
 				data.put("earliest", this.isoDate(rs.getString("earliest")));
 				data.put("latest", this.isoDate(rs.getString("latest")));
@@ -352,9 +358,7 @@ public class Recordings extends Base implements Module {
 		}
 
 		// Query for mode distribution:
-		try (
-		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(
-		                "SELECT COUNT(mode) `count`, `mode` FROM ic7100voiceExtra GROUP BY mode ORDER by `count`")) {
+		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q4)) {
 			while (rs.next()) {
 				final String mode = rs.getString("mode");
 				if (0 == mode.length())

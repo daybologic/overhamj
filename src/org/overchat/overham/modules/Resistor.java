@@ -61,8 +61,8 @@ public class Resistor extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
-	 * user requested to call. A JSON structure is returned.
-	 * 
+	 * user requested to call.  A JSON structure is returned.
+	 *
 	 * @param name
 	 */
 	@Override
@@ -79,7 +79,7 @@ public class Resistor extends Base implements Module {
 	}
 
 	public JSONObject userEncode(JSONObject output, Map<String, String> methodParams) {
-		Float ohms = (float) 0;
+		Float ohms = (float)0;
 		String ohmsStr = methodParams.get("ohms");
 		if (ohmsStr != null) {
 			ohms = Float.parseFloat(ohmsStr);
@@ -93,12 +93,14 @@ public class Resistor extends Base implements Module {
 			String key = String.format("band%d", i);
 			bands.put(
 			        key,
-			        String.format("%d", colorCode.getColor(i).ordinal()));
+			        String.format("%d", colorCode.getColor(i).ordinal())
+			);
 			// TODO: In terse mode, continue afore this point
 			key = key + "str";
 			bands.put(
 			        key,
-			        colorCode.getColor(i).toString());
+			        colorCode.getColor(i).toString()
+			);
 		}
 		output.accumulate("data", bands);
 		output.accumulate("map", this.getMap()); // TODO: Not in terse mode
@@ -112,7 +114,8 @@ public class Resistor extends Base implements Module {
 		for (Color color : Color.values()) {
 			map.put(
 			        String.format("%d", color.ordinal()),
-			        color.toString());
+			        color.toString()
+			);
 		}
 
 		return map;

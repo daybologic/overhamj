@@ -56,8 +56,8 @@ public class Dummy extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
-	 * user requested to call. A JSON structure is returned.
-	 * 
+	 * user requested to call.  A JSON structure is returned.
+	 *
 	 * @param name
 	 */
 	@Override

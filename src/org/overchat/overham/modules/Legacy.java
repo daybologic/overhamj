@@ -65,8 +65,8 @@ public class Legacy extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
-	 * user requested to call. A JSON structure is returned.
-	 * 
+	 * user requested to call.  A JSON structure is returned.
+	 *
 	 * @param name
 	 */
 	@Override
@@ -99,17 +99,19 @@ public class Legacy extends Base implements Module {
 		}
 
 		StringBuilder url = new StringBuilder(String.format(
-		        "http://api.overham.overchat.org/v1/%s/%s",
-		        moduleName,
-		        methodName));
+			"http://api.overham.overchat.org/v1/%s/%s",
+			moduleName,
+			methodName
+		));
 
 		Boolean first = true;
 		Iterator<Map.Entry<String, String>> entries = requestParams.entrySet().iterator();
 		while (entries.hasNext()) {
 			Map.Entry<String, String> entry = entries.next();
 			java.lang.System.out.println(String.format(
-			        "Got request pair %s=%s",
-			        entry.getKey(), entry.getValue()));
+				"Got request pair %s=%s",
+				entry.getKey(), entry.getValue()
+			));
 			String sep = "&";
 			if (first) {
 				first = false;

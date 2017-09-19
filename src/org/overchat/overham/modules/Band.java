@@ -99,8 +99,8 @@ public class Band extends Base implements Module {
 		}
 
 		final String q = "SELECT b.id, b.country, n.name, l.lower, l.upper "
-		        + "FROM bandNames n, bands b, bandLimits l "
-		        + "WHERE b.bandLimit=l.id AND b.bandName=n.id AND b.id = ? LIMIT 1";
+		    + "FROM bandNames n, bands b, bandLimits l "
+		    + "WHERE b.bandLimit=l.id AND b.bandName=n.id AND b.id = ? LIMIT 1";
 
 		try (ResultSet rs = this.owner.getHamDatabase().query(q, boundParams)) {
 			if (rs.next()) {
@@ -129,17 +129,17 @@ public class Band extends Base implements Module {
 	}
 
 	/**
-	 * Find a band id, which may be passed to <b>lookup</b>..
+	 * Find a band id, which may be passed to <b>lookup</b>.
 	 * Zero is returned on failure to find such a band.
 	 *
 	 * The following criteria are recognized:
 	 *
 	 * id; you probably don't know this, but if you do, it's a shortcut.
-	 * This is provided to avoid special handling in client code. Clearly
+	 * This is provided to avoid special handling in client code.  Clearly
 	 * you are shortcutting and the id you provided, will be returned, provided
 	 * other criteria don't conflict, and the id exists in the database.
 	 *
-	 * country; A two-character country-code. If you do not specify this, but
+	 * country; A two-character country-code.  If you do not specify this, but
 	 * specify C<hz> instead, bands from multiple countries may be returned.
 	 * If specified alone, all bands from a country will be returned.
 	 *
