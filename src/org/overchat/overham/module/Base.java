@@ -146,6 +146,7 @@ public abstract class Base {
 		final String defaultMimeType = "application/json";
 		this.userMethodMap.put(methodName, null);
 		this.userMethodMimeMap.put(methodName, mimeType == null ? defaultMimeType : mimeType);
+		this.userMethodCallStyleMap.put(methodName, callStyle);
 	}
 
 	public String getUserMethodMimeType(final String methodName) {
@@ -153,7 +154,9 @@ public abstract class Base {
 	}
 
 	public CallStyle getUserMethodCallStyle(final String methodName) {
-		return this.userMethodCallStyleMap.get(methodName);
+		CallStyle callStyle = this.userMethodCallStyleMap.get(methodName);
+		java.lang.System.out.println(String.format("getUserMethodCallStyle('%s'): %s", methodName, callStyle.toString()));
+		return callStyle;
 	}
 
 	protected Response checkUnimplemented(final Map<String, String> methodParams, List<String> implementedList) {
