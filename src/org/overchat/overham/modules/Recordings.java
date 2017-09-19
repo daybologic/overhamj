@@ -78,9 +78,7 @@ public class Recordings extends Base implements Module {
 	public JSONObject call(String methodName, Map<String, String> methodParams) {
 		JSONObject jsonObject = new JSONObject();
 
-		if (methodName.equals("stats")) {
-			return userStats(jsonObject);
-		} else if (methodName.equals("info")) {
+		if (methodName.equals("info")) {
 			return userInfo(jsonObject, methodParams);
 		}
 
@@ -94,6 +92,8 @@ public class Recordings extends Base implements Module {
 			return userDownload(jsonObject, methodParams);
 		} else if (methodName.equals("search")) {
 			return userSearch(jsonObject, methodParams);
+		} else if (methodName.equals("stats")) {
+			return userStats(jsonObject);
 		}
 
 		return null;
@@ -294,7 +294,7 @@ public class Recordings extends Base implements Module {
 		return new ReturnData(output, new HTTPStatus(200, exitCode));
 	}
 
-	public JSONObject userStats(JSONObject output) {
+	public ReturnData userStats(JSONObject output) {
 		Map<String, String> data = new HashMap<String, String>(3);
 		final String q = "SELECT COUNT(uploaded) uploadedCount,COUNT(id) totalCount, MAX(mtime) " +
 		    "lastDump FROM ic7100voice";
@@ -326,8 +326,7 @@ public class Recordings extends Base implements Module {
 		}
 
 		// This query will get the number of available recording "right now" for anybody
-		try (
-		        ResultSet rs = this.owner.getHamDatabase().queryDynamic(q2)) {
+		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q2)) {
 			while (rs.next()) {
 				data.put("available", rs.getString("available"));
 			}
@@ -395,7 +394,7 @@ public class Recordings extends Base implements Module {
 
 		output.accumulate("data", data);
 		output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
-		return output;
+		return new ReturnData(output, new HTTPStatus(200, ExitCodes.SUCCESS));
 	}
 
 	@Override
