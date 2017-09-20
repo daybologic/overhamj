@@ -256,9 +256,8 @@ public class Recordings extends Base implements Module {
 
 		q.append("ORDER BY whenStart LIMIT 1000");
 
-		if (boundParams.size() == 0) {
-			// exitCode = ExitCodes.MISSING; // You didn't specify enough to build a query
-			return new ReturnData(null, null, new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT));
+		if (boundParams.size() == 0) { // You didn't specify enough to build a query
+			return new ReturnData(null, null, new HTTPStatus(400, ExitCodes.MISSING));
 		} else {
 			try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q.toString(), boundParams)) {
 				rs.last();
