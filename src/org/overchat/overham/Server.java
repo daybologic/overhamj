@@ -203,7 +203,7 @@ public class Server {
 
 					if (CallStyle.LEGACY == moduleLookup(moduleName).getUserMethodCallStyle(methodName)) {
 						return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
-					} else {
+					} else { // New style ReturnData (advanced processing)
 						int singleByte;
 						int byteCount = 0;
 
@@ -234,7 +234,11 @@ public class Server {
 							res.raw().getOutputStream().close();
 						}
 
-						return res.raw();
+						if (returnData.jsonOutput == null) {
+							return res.raw();
+						} else {
+							return returnData.jsonOutput;
+						}
 					}
 				});
 			}
