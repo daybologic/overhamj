@@ -226,8 +226,19 @@ public class Recordings extends Base implements Module {
 					new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT)
 				);
 			}
-			String lowest = hzFreq.substring(0, dashSep);
-			String highest = hzFreq.substring(dashSep + 1, hzFreq.length());
+			String lowestStr = hzFreq.substring(0, dashSep);
+			String highestStr = hzFreq.substring(dashSep + 1, hzFreq.length());
+
+			Integer lowest = Integer.valueOf(lowestStr);
+			Integer highest = Integer.valueOf(highestStr);
+
+			if (highest < lowest) {
+				return new ReturnData(
+					this.buildErrorForUser(output, ExitCodes.RANGE),
+					new HTTPStatus(400, ExitCodes.RANGE)
+				);
+			}
+
 			q.append("hzFreq BETWEEN ? AND ? ");
 			boundParams.add(lowest);
 			boundParams.add(highest);
