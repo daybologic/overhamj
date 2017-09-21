@@ -42,6 +42,7 @@ import java.util.Map;
 
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.interfaces.Module;
 
 import net.sf.json.JSONObject;
@@ -53,7 +54,8 @@ public class Callsign extends Base implements Module {
 
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
-	 * user requested to call.  A JSON structure is returned.
+	 * user requested to call. A JSON structure is returned.
+	 *
 	 * @param methodName
 	 * @param methodParams
 	 */
@@ -71,6 +73,7 @@ public class Callsign extends Base implements Module {
 	/**
 	 * Call the info function and return information about a callsign.
 	 * Returns a JSON structure.
+	 *
 	 * @param output
 	 * @param methodParams
 	 */
@@ -83,6 +86,7 @@ public class Callsign extends Base implements Module {
 	/**
 	 * Call the validate function and return information about a callsign.
 	 * Returns a JSON structure.
+	 *
 	 * @param output
 	 * @param methodParams
 	 */
@@ -96,12 +100,13 @@ public class Callsign extends Base implements Module {
 	 * Initialize the module (called by Server after loading).
 	 * Should not be called subsequently.
 	 * Automagically sets the owner field
+	 *
 	 * @param server
 	 */
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("info", null);
-		this.userMethodMap.put("validate", null);
+		this.registerUserMethod("info", null, CallStyle.LEGACY);
+		this.registerUserMethod("validate", null, CallStyle.LEGACY);
 	}
 }

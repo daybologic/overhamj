@@ -34,7 +34,7 @@
  * These exit codes are returned on all REST queries back to the client.
  * They are public, documented values, and should not be changed without
  * notice to users.
- * 
+ *
  * @author duncan.palmer
  */
 package org.overchat.overham.module;
@@ -124,7 +124,7 @@ public enum ExitCodes {
 	 * NOT_FOUND
 	 * Whatever you looked up does not exist.  nb. This is always used for specifics,
 	 * for example, if you look up a QCode, and we don't know it, we use this error.
-	 * It is not used for more fundamental issues, such as using a module which isn't 
+	 * It is not used for more fundamental issues, such as using a module which isn't
 	 * loaded.
 	 */
 	NOT_FOUND { // 6
@@ -143,6 +143,32 @@ public enum ExitCodes {
 		@Override
 		public String toString() {
 			return "Malformed argument";
+		}
+	},
+
+	/**
+	 * FORBIDDEN_ARTIFACT
+	 * The artifact has been restricted by the administrator,
+	 * for your level of access to the server.
+	 */
+	FORBIDDEN_ARTIFACT { // 8
+		@Override
+		public String toString() {
+			return "Access to this artifact is forbidden";
+		}
+	},
+
+	/**
+	 * TRY_LATER
+	 * The resource you are trying to access is not yet available, but will
+	 * be later.  This is normally the result of a long-running batch process,
+	 * where metadata has become available, but the actual artifact is not yet
+	 * available.
+	 */
+	TRY_LATER { // 9
+		@Override
+		public String toString() {
+			return "This resource is not yet available";
 		}
 	},
 };
