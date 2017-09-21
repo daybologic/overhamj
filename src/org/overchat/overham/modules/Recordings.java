@@ -168,7 +168,7 @@ public class Recordings extends Base implements Module {
 
 		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q, boundParams)) {
 			if (rs.next()) {
-				data.put("whenStart", rs.getString("whenStart"));
+				data.put("whenStart", this.isoDate(rs.getString("whenStart")));
 				data.put("length", rs.getInt("msLength"));
 				data.put("hzFreq", rs.getInt("hzFreq"));
 				data.put("mode", rs.getString("mode"));
