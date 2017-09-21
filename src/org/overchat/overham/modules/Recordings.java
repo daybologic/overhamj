@@ -152,6 +152,8 @@ public class Recordings extends Base implements Module {
 		String id = methodParams.get("id");
 		Map<String, Object> data = new HashMap<String, Object>(8);
 		ExitCodes exitCode;
+		List<String> implemented = new ArrayList<String>(1);
+		Response implementedResponse;
 		final String q = "SELECT whenStart, msLength, hzFreq, mode, band, direction, callsign, model, maidenhead FROM ic7100voiceExtra WHERE id = ?";
 
 		if (null == id || 0 == id.length()) {
@@ -164,6 +166,13 @@ public class Recordings extends Base implements Module {
 			} else {
 				return new ReturnData(null, null, new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT));
 			}
+		}
+
+		implemented.add("id");
+		implementedResponse = this.checkUnimplemented(methodParams, implemented);
+		if (!implementedResponse.success) {
+			java.lang.System.out.println(String.format("'%s' is not implemented", implementedResponse.what));
+			return new ReturnData(null, null, new HTTPStatus(412, ExitCodes.UNIMPLEMENTED));
 		}
 
 		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q, boundParams)) {
