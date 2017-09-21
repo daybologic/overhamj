@@ -68,23 +68,6 @@ public class Recordings extends Base implements Module {
 	public Recordings() {
 	}
 
-	/**
-	 * This is the main entrypoint which is called with the name of the method the
-	 * user requested to call. A JSON structure is returned.
-	 *
-	 * @param methodName
-	 */
-	@Override
-	public JSONObject call(String methodName, Map<String, String> methodParams) {
-		JSONObject jsonObject = new JSONObject();
-
-		if (methodName.equals("info")) {
-			return userInfo(jsonObject, methodParams);
-		}
-
-		return null;
-	}
-
 	@Override
 	public ReturnData callForData(String methodName, Map<String, String> methodParams) {
 		JSONObject jsonObject = new JSONObject();
@@ -94,6 +77,8 @@ public class Recordings extends Base implements Module {
 			return userSearch(jsonObject, methodParams);
 		} else if (methodName.equals("stats")) {
 			return userStats(jsonObject);
+		} else if (methodName.equals("info")) {
+			return userInfo(jsonObject, methodParams);
 		}
 
 		return null;
@@ -162,7 +147,7 @@ public class Recordings extends Base implements Module {
 		return new ReturnData(objectStream, fileName);
 	}
 
-	public JSONObject userInfo(JSONObject output, Map<String, String> methodParams) {
+	public ReturnData userInfo(JSONObject output, Map<String, String> methodParams) {
 		List<Object> boundParams;
 		String id = methodParams.get("id");
 		Map<String, Object> data = new HashMap<String, Object>(8);
@@ -171,7 +156,7 @@ public class Recordings extends Base implements Module {
 
 		if (id == null) {
 			output = this.buildErrorForUser(output, ExitCodes.MISSING);
-			return output;
+			return new ReturnData(output, new HTTPStatus(400, ExitCodes.MISSING));
 		} else {
 			boundParams = new ArrayList<Object>(1);
 			boundParams.add(id);
@@ -204,7 +189,7 @@ public class Recordings extends Base implements Module {
 
 		output.accumulate("data", data);
 		output = this.buildErrorForUser(output, exitCode);
-		return output;
+		return new ReturnData(output);
 	}
 
 	// FIXME: Need to ensure all criteria are integer, for security
