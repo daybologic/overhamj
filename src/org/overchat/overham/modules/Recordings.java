@@ -207,6 +207,7 @@ public class Recordings extends Base implements Module {
 
 	// FIXME: Need to ensure all criteria are integer, for security
 	public ReturnData userSearch(JSONObject output, Map<String, String> methodParams) {
+		List<String> implemented = new ArrayList<String>(2);
 		List<Object> boundParams = new ArrayList<Object>();
 		String hzFreq = methodParams.get("hzFreq"); // A string in the form "lowest-highest"
 		String when = methodParams.get("when"); // A string in the form "earliest-latest"
@@ -215,6 +216,15 @@ public class Recordings extends Base implements Module {
 		ExitCodes exitCode = ExitCodes.FAILURE;
 		final String baseQ = "SELECT id, whenStart, msLength, hzFreq FROM ic7100voiceExtra WHERE ";
 		StringBuilder q = new StringBuilder();
+		Response implementedResponse;
+
+		implemented.add("hzFreq");
+		implemented.add("when");
+		implementedResponse = this.checkUnimplemented(methodParams, implemented);
+		if (!implementedResponse.success) {
+			java.lang.System.out.println(String.format("'%s' is not implemented", implementedResponse.what));
+			return new ReturnData(null, null, new HTTPStatus(412, ExitCodes.UNIMPLEMENTED));
+		}
 
 		q.append(baseQ); // Start out with the base query
 
