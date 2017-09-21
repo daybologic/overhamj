@@ -188,7 +188,7 @@ public class Recordings extends Base implements Module {
 				data.put("maidenhead", rs.getString("maidenhead"));
 				exitCode = ExitCodes.SUCCESS;
 			} else {
-				exitCode = ExitCodes.NOT_FOUND;
+				return new ReturnData(null, null, new HTTPStatus(404, ExitCodes.NOT_FOUND));
 			}
 		} catch (SQLException e) {
 			// TODO: Log error
