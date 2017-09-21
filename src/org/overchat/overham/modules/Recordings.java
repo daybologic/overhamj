@@ -154,7 +154,7 @@ public class Recordings extends Base implements Module {
 		ExitCodes exitCode;
 		final String q = "SELECT whenStart, msLength, hzFreq, mode, band, direction, callsign, model, maidenhead FROM ic7100voiceExtra WHERE id = ?";
 
-		if (id == null) {
+		if (null == id || 0 == id.length()) {
 			output = this.buildErrorForUser(output, ExitCodes.MISSING);
 			return new ReturnData(output, new HTTPStatus(400, ExitCodes.MISSING));
 		} else {
