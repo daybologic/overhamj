@@ -158,8 +158,12 @@ public class Recordings extends Base implements Module {
 			output = this.buildErrorForUser(output, ExitCodes.MISSING);
 			return new ReturnData(output, new HTTPStatus(400, ExitCodes.MISSING));
 		} else {
-			boundParams = new ArrayList<Object>(1);
-			boundParams.add(id);
+			if (this.validateUUID(id)) {
+				boundParams = new ArrayList<Object>(1);
+				boundParams.add(id);
+			} else {
+				return new ReturnData(null, null, new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT));
+			}
 		}
 
 		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q, boundParams)) {
