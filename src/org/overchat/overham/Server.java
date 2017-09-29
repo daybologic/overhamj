@@ -46,18 +46,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang.StringUtils;
+import org.overchat.overham.config.Configuration;
 import org.overchat.overham.db.HamDatabase;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.Loader;
+import org.overchat.overham.module.ReturnData;
 import org.overchat.overham.module.interfaces.Module;
 import org.reflections.Reflections;
 import org.reflections.scanners.ResourcesScanner;
 
+import com.amazonaws.auth.profile.ProfileCredentialsProvider;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3Client;
 import com.google.common.io.Files;
 import com.google.common.io.Resources;
-
-import spark.Request;
-import spark.Response;
-import spark.Route;
 
 /**
  * @author duncan.palmer
@@ -68,16 +70,17 @@ public class Server {
 	Loader classLoader;
 	final private long startTime;
 	private HamDatabase hamDatabase;
+	private Configuration config;
+	private AmazonS3 s3Client;
 
-	/**
-	 * 
-	 */
+	@SuppressWarnings("deprecation")
 	public Server() {
-		// TODO Auto-generated constructor stub
 		this.classLoader = new Loader(classLoader);
 		Thread.currentThread().setContextClassLoader(classLoader);
 		this.startTime = java.lang.System.currentTimeMillis();
-		this.hamDatabase = new HamDatabase();
+		this.config = new Configuration();
+		this.s3Client = new AmazonS3Client(new ProfileCredentialsProvider("src/main/resources/overhamj.ini", "s3"));
+		this.hamDatabase = new HamDatabase(config);
 	}
 
 	public Module moduleLookup(final String name) {
@@ -126,6 +129,10 @@ public class Server {
 		return this.hamDatabase;
 	}
 
+	public AmazonS3 getS3Client() {
+		return this.s3Client;
+	}
+
 	public List<String> modules() {
 		List<String> modules = new ArrayList<String>();
 		final String testClassPatternString = "Test\\.class$";
@@ -157,7 +164,8 @@ public class Server {
 		}
 
 		java.lang.System.out.println(String.format(
-			"There are %d modules in the system", modules.size()
+			"There are %d modules in the system",
+			modules.size()
 		));
 		return modules;
 	}
@@ -171,6 +179,7 @@ public class Server {
 		return sb.toString();
 	}
 
+	@SuppressWarnings("deprecation")
 	public void init() {
 		List<String> modules = this.modules();
 		for (final String moduleName : modules) { // First letter is uppercase
@@ -179,23 +188,59 @@ public class Server {
 			List<String> methods = module.calls();
 			for (final String methodName : methods) {
 				String routePath = buildRoutePath(moduleName, methodName);
-				java.lang.System.out.println("Created route path: " + routePath);
-				get(
-					routePath,
-					"application/json",
-					new Route() {
-						@Override
-						public Object handle(Request request, Response response) {
-							Map<String, String> requestParams = new HashMap<String, String>();
-							Set<String> argNames = request.queryParams();
-							for (String argName : argNames) {
-								requestParams.put(argName, request.queryParams(argName));
+				final String methodMimeType = module.getUserMethodMimeType(methodName);
+				java.lang.System.out.println("Created route path: " + routePath + " (" + methodMimeType + ")");
+
+				get(routePath, (req, res) -> { // This Lambda requires Java 1.8
+					Map<String, String> requestParams = new HashMap<String, String>();
+					Set<String> argNames = req.queryParams();
+					for (String argName : argNames) {
+						requestParams.put(argName, req.queryParams(argName));
+					}
+
+					res.raw().setCharacterEncoding("utf-8");
+					res.raw().addHeader("Content-Type", methodMimeType);
+
+					if (CallStyle.LEGACY == moduleLookup(moduleName).getUserMethodCallStyle(methodName)) {
+						return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
+					} else { // New style ReturnData (advanced processing)
+						int singleByte;
+						int byteCount = 0;
+
+						ReturnData returnData = moduleLookup(moduleName).callForData(methodName, requestParams);
+						if (null == returnData) {
+							java.lang.System.out.println("FIXME: Sack off returning null");
+							return null;
+						}
+
+						res.raw().setStatus(returnData.httpStatus.code, returnData.httpStatus.formatMessage());
+						if (returnData.fileName != null) {
+							res.raw().addHeader("Content-Disposition", "attachment; filename=\"" + returnData.fileName + "\"");
+							res.raw().addHeader("Accept-Ranges", "none");
+							res.raw().addHeader("Cache-Control", "no-cache");
+							res.raw().addHeader("MIME-Version", "1.0");
+							res.raw().addHeader("Content-Transfer-Encoding", "binary");
+						}
+
+						if (returnData.inputStream != null) {
+							while ((singleByte = returnData.inputStream.read()) > -1) {
+								res.raw().getOutputStream().write(singleByte);
+								byteCount++;
 							}
-							//
-							return moduleLookup(moduleName).callAndDecode(methodName, requestParams);
+							res.raw().setContentLength(byteCount);
+							returnData.inputStream.close();
+
+							res.raw().flushBuffer();
+							res.raw().getOutputStream().close();
+						}
+
+						if (returnData.jsonOutput == null) {
+							return res.raw();
+						} else {
+							return returnData.jsonOutput;
 						}
 					}
-				);
+				});
 			}
 		}
 	}

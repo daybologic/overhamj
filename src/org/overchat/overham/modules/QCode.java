@@ -42,17 +42,19 @@ import java.util.Map;
 import java.util.Set;
 
 import org.overchat.overham.Server;
-import org.overchat.overham.modules.qcode.Authority;
-import org.overchat.overham.modules.qcode.RangeLimits;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
+import org.overchat.overham.modules.qcode.Authority;
+import org.overchat.overham.modules.qcode.RangeLimits;
 
 import net.sf.json.JSONObject;
 
 /**
  * This is the QCode module.  This provides QCode lookups for all known QCodes.
  * https://en.wikipedia.org/wiki/Q_code
+ *
  * @author duncan.palmer
  */
 public class QCode extends Base implements Module {
@@ -61,9 +63,9 @@ public class QCode extends Base implements Module {
 	 * This method returns a copy of the string as it is passed, except
 	 * anything beginning with 'Q' is stripped of that leading character.
 	 * This is used before database lookups, so that we do not waste space in the database.
-	 * If 'QSL' is passed, 'SL' is returned.  If 'SL' is passed, 'SL' is returned.
+	 * If 'QSL' is passed, 'SL' is returned. If 'SL' is passed, 'SL' is returned.
 	 * Lowercase is always returned as uppercase.
-	 * 
+	 *
 	 * The returned string is always two characters or none, and null is never returned.
 	 * Therefore this makes for a very good detainter for user-input.
 	 */
@@ -71,8 +73,7 @@ public class QCode extends Base implements Module {
 		final String failStr = new String("");
 		String qCodeOutput = new String(failStr);
 
-		if (qCodeInput == null)
-			return qCodeOutput; // Oops!  Make it safe.
+		if (qCodeInput == null) return qCodeOutput; // Oops! Make it safe.
 
 		qCodeOutput = qCodeInput.toUpperCase(); // Only deal with uppercase from here
 
@@ -156,6 +157,7 @@ public class QCode extends Base implements Module {
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
 	 * user requested to call.  A JSON structure is returned.
+	 *
 	 * @param methodName
 	 */
 	@Override
@@ -167,6 +169,8 @@ public class QCode extends Base implements Module {
 			return userAuthority(jsonObject, methodParams);
 		} else if (methodName.equals("lookup")) {
 			return userLookup(jsonObject, methodParams);
+		} else if (methodName.equals("dump")) {
+			return userDump(jsonObject);
 		}
 		return null;
 	}
@@ -218,12 +222,7 @@ public class QCode extends Base implements Module {
 			boundParams.add(code);
 		}
 
-		try (
-			ResultSet rs = this.owner.getHamDatabase().query(
-				"SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?",
-				boundParams
-			)
-		) {
+		try (ResultSet rs = this.owner.getHamDatabase().query("SELECT meaningTx, meaningRx FROM qcodes WHERE code = ?", boundParams)) {
 			if (rs.next()) {
 				Map<String, String> data = new HashMap<String, String>(3);
 				data.put("tx", rs.getString("meaningTx"));
@@ -238,16 +237,42 @@ public class QCode extends Base implements Module {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;
+		} catch (InterruptedException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
 		}
 
+		return output;
+	}
+
+	public JSONObject userDump(JSONObject output) {
+		List<String> dump = new ArrayList<String>();
+		try (ResultSet rs = this.owner.getHamDatabase().query("SELECT code FROM qcodes")) {
+			while (rs.next()) {
+				dump.add("Q" + rs.getString("code"));
+			}
+		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		} catch (InterruptedException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		}
+
+		output.accumulate("data", dump);
+		output = this.buildErrorForUser(output, ExitCodes.SUCCESS);
 		return output;
 	}
 
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("validate", null);
-		this.userMethodMap.put("authority", null);
-		this.userMethodMap.put("lookup", null);
+		this.registerUserMethod("validate", null, CallStyle.LEGACY);
+		this.registerUserMethod("authority", null, CallStyle.LEGACY);
+		this.registerUserMethod("lookup", null, CallStyle.LEGACY);
+		this.registerUserMethod("dump", null, CallStyle.LEGACY);
 	}
 }

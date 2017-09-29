@@ -43,6 +43,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.overchat.overham.Server;
+import org.overchat.overham.module.CallStyle;
+import org.overchat.overham.module.ReturnData;
 
 import net.sf.json.JSONObject;
 
@@ -71,4 +73,10 @@ public interface Module {
 	public void init(Server server);
 
 	public String callAndDecode(String methodName, Map<String, String> requestParams);
+
+	public ReturnData callForData(final String methodName, Map<String, String> requestParams);
+
+	public String getUserMethodMimeType(String methodName); // Provided by Base
+
+	public CallStyle getUserMethodCallStyle(final String methodName); // Provided by Base
 }
