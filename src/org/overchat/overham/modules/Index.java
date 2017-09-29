@@ -47,6 +47,7 @@ import java.util.Map;
 import org.apache.commons.io.IOUtils;
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
 
@@ -61,6 +62,7 @@ public class Index extends Base implements Module {
 	/**
 	 * This is the main entrypoint which is called with the name of the method the
 	 * user requested to call.  A JSON structure is returned.
+	 *
 	 * @param name
 	 */
 	@Override
@@ -99,8 +101,8 @@ public class Index extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("routes", null);
-		this.userMethodMap.put("", null); // Special entry for '/index' itself
+		this.registerUserMethod("routes", null, CallStyle.LEGACY);
+		this.registerUserMethod("", null, CallStyle.LEGACY); // Special entry for '/index' itself
 	}
 
 	private String readIndex() {

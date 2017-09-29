@@ -39,12 +39,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import net.sf.json.*;
-
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
+
+import net.sf.json.JSONObject;
 
 /**
  * This is the Band module.
@@ -77,8 +78,8 @@ public class Band extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("lookup", null);
-		this.userMethodMap.put("search", null);
+		this.registerUserMethod("lookup", null, CallStyle.LEGACY);
+		this.registerUserMethod("search", null, CallStyle.LEGACY);
 	}
 
 	/**
@@ -118,13 +119,17 @@ public class Band extends Base implements Module {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;
+		} catch (InterruptedException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
 		}
 
 		return output;
 	}
 
 	/**
-	 * Find a band id, which may be passed to <b>lookup</b>..
+	 * Find a band id, which may be passed to <b>lookup</b>.
 	 * Zero is returned on failure to find such a band.
 	 *
 	 * The following criteria are recognized:
@@ -183,6 +188,10 @@ public class Band extends Base implements Module {
 				rowCount++;
 			}
 		} catch (SQLException e) {
+			// TODO: Log error
+			java.lang.System.out.println(e);
+			return null;
+		} catch (InterruptedException e) {
 			// TODO: Log error
 			java.lang.System.out.println(e);
 			return null;
