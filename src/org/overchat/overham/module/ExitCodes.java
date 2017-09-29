@@ -137,7 +137,10 @@ public enum ExitCodes {
 	/**
 	 * MALFORMED_ARGUMENT
 	 * One of the user-supplied arguments is in the wrong format.
-	 * For example, passing a String, where an Integer was expected
+	 * For example, passing a String, where an Integer was expected.
+	 * Sometimes, an argument can be half parsed but the user has made a more obvious
+	 * mistake, such as when a range is specified in reverse, so in that case check
+	 * RANGE is used instead.
 	 */
 	MALFORMED_ARGUMENT { // 7
 		@Override
@@ -169,6 +172,17 @@ public enum ExitCodes {
 		@Override
 		public String toString() {
 			return "This resource is not yet available";
+		}
+	},
+
+	/**
+	 * RANGE
+	 * The range you specified is impossible or out of chronolgical order.
+	 */
+	RANGE { // 10
+		@Override
+		public String toString() {
+			return "Range impossible!";
 		}
 	},
 };

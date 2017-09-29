@@ -68,23 +68,6 @@ public class Recordings extends Base implements Module {
 	public Recordings() {
 	}
 
-	/**
-	 * This is the main entrypoint which is called with the name of the method the
-	 * user requested to call. A JSON structure is returned.
-	 *
-	 * @param methodName
-	 */
-	@Override
-	public JSONObject call(String methodName, Map<String, String> methodParams) {
-		JSONObject jsonObject = new JSONObject();
-
-		if (methodName.equals("info")) {
-			return userInfo(jsonObject, methodParams);
-		}
-
-		return null;
-	}
-
 	@Override
 	public ReturnData callForData(String methodName, Map<String, String> methodParams) {
 		JSONObject jsonObject = new JSONObject();
@@ -94,6 +77,8 @@ public class Recordings extends Base implements Module {
 			return userSearch(jsonObject, methodParams);
 		} else if (methodName.equals("stats")) {
 			return userStats(jsonObject);
+		} else if (methodName.equals("info")) {
+			return userInfo(jsonObject, methodParams);
 		}
 
 		return null;
@@ -162,24 +147,37 @@ public class Recordings extends Base implements Module {
 		return new ReturnData(objectStream, fileName);
 	}
 
-	public JSONObject userInfo(JSONObject output, Map<String, String> methodParams) {
+	public ReturnData userInfo(JSONObject output, Map<String, String> methodParams) {
 		List<Object> boundParams;
 		String id = methodParams.get("id");
 		Map<String, Object> data = new HashMap<String, Object>(8);
 		ExitCodes exitCode;
+		List<String> implemented = new ArrayList<String>(1);
+		Response implementedResponse;
 		final String q = "SELECT whenStart, msLength, hzFreq, mode, band, direction, callsign, model, maidenhead FROM ic7100voiceExtra WHERE id = ?";
 
-		if (id == null) {
+		if (null == id || 0 == id.length()) {
 			output = this.buildErrorForUser(output, ExitCodes.MISSING);
-			return output;
+			return new ReturnData(output, new HTTPStatus(400, ExitCodes.MISSING));
 		} else {
-			boundParams = new ArrayList<Object>(1);
-			boundParams.add(id);
+			if (this.validateUUID(id)) {
+				boundParams = new ArrayList<Object>(1);
+				boundParams.add(id);
+			} else {
+				return new ReturnData(null, null, new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT));
+			}
+		}
+
+		implemented.add("id");
+		implementedResponse = this.checkUnimplemented(methodParams, implemented);
+		if (!implementedResponse.success) {
+			java.lang.System.out.println(String.format("'%s' is not implemented", implementedResponse.what));
+			return new ReturnData(null, null, new HTTPStatus(412, ExitCodes.UNIMPLEMENTED));
 		}
 
 		try (ResultSet rs = this.owner.getHamDatabase().queryDynamic(q, boundParams)) {
 			if (rs.next()) {
-				data.put("whenStart", rs.getString("whenStart"));
+				data.put("whenStart", this.isoDate(rs.getString("whenStart")));
 				data.put("length", rs.getInt("msLength"));
 				data.put("hzFreq", rs.getInt("hzFreq"));
 				data.put("mode", rs.getString("mode"));
@@ -190,7 +188,7 @@ public class Recordings extends Base implements Module {
 				data.put("maidenhead", rs.getString("maidenhead"));
 				exitCode = ExitCodes.SUCCESS;
 			} else {
-				exitCode = ExitCodes.NOT_FOUND;
+				return new ReturnData(null, null, new HTTPStatus(404, ExitCodes.NOT_FOUND));
 			}
 		} catch (SQLException e) {
 			// TODO: Log error
@@ -204,11 +202,12 @@ public class Recordings extends Base implements Module {
 
 		output.accumulate("data", data);
 		output = this.buildErrorForUser(output, exitCode);
-		return output;
+		return new ReturnData(output);
 	}
 
 	// FIXME: Need to ensure all criteria are integer, for security
 	public ReturnData userSearch(JSONObject output, Map<String, String> methodParams) {
+		List<String> implemented = new ArrayList<String>(2);
 		List<Object> boundParams = new ArrayList<Object>();
 		String hzFreq = methodParams.get("hzFreq"); // A string in the form "lowest-highest"
 		String when = methodParams.get("when"); // A string in the form "earliest-latest"
@@ -217,6 +216,15 @@ public class Recordings extends Base implements Module {
 		ExitCodes exitCode = ExitCodes.FAILURE;
 		final String baseQ = "SELECT id, whenStart, msLength, hzFreq FROM ic7100voiceExtra WHERE ";
 		StringBuilder q = new StringBuilder();
+		Response implementedResponse;
+
+		implemented.add("hzFreq");
+		implemented.add("when");
+		implementedResponse = this.checkUnimplemented(methodParams, implemented);
+		if (!implementedResponse.success) {
+			java.lang.System.out.println(String.format("'%s' is not implemented", implementedResponse.what));
+			return new ReturnData(null, null, new HTTPStatus(412, ExitCodes.UNIMPLEMENTED));
+		}
 
 		q.append(baseQ); // Start out with the base query
 
@@ -228,8 +236,19 @@ public class Recordings extends Base implements Module {
 					new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT)
 				);
 			}
-			String lowest = hzFreq.substring(0, dashSep);
-			String highest = hzFreq.substring(dashSep + 1, hzFreq.length());
+			String lowestStr = hzFreq.substring(0, dashSep);
+			String highestStr = hzFreq.substring(dashSep + 1, hzFreq.length());
+
+			Integer lowest = Integer.valueOf(lowestStr);
+			Integer highest = Integer.valueOf(highestStr);
+
+			if (highest < lowest) {
+				return new ReturnData(
+					this.buildErrorForUser(output, ExitCodes.RANGE),
+					new HTTPStatus(400, ExitCodes.RANGE)
+				);
+			}
+
 			q.append("hzFreq BETWEEN ? AND ? ");
 			boundParams.add(lowest);
 			boundParams.add(highest);
