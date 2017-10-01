@@ -1,5 +1,9 @@
 apply plugin: 'java'
 apply plugin: 'maven'
+apply plugin: 'eclipse'
+
+// Coverage reporting: https://github.com/bmuschko/gradle-clover-plugin
+apply plugin: 'com.bmuschko.clover'
 
 group = 'org.overchat.overham'
 version = '2.1.0'
@@ -9,24 +13,112 @@ description = """overhamj"""
 sourceCompatibility = 1.8
 targetCompatibility = 1.8
 
-
-
 repositories {
-        
-     maven { url "http://repo.maven.apache.org/maven2" }
+	maven { url "http://repo.maven.apache.org/maven2" }
 }
+
+sourceSets {
+	main {
+		java {
+			srcDir "${project.projectDir}/src/org/overchat"
+		}
+	}
+
+	test {
+		java {
+			srcDir "${project.projectDir}/test/org/overchat"
+		}
+	}
+}
+
+buildscript {
+	repositories {
+		jcenter()
+	}
+
+	dependencies {
+		classpath 'com.bmuschko:gradle-clover-plugin:2.1.2'
+	}
+}
+
+// In this section you declare where to find the dependencies of your project
+repositories {
+	// Use jcenter for resolving your dependencies.
+	jcenter()
+
+	// We'll use Maven but not the default, we might as well use the UK mirror.
+	maven {
+		url 'http://uk.maven.org/maven2'
+	}
+}
+
 dependencies {
-    compile group: 'org.slf4j', name: 'slf4j-simple', version:'1.7.21'
-    compile group: 'org.springframework', name: 'spring-context', version:'4.3.6.RELEASE'
-    compile group: 'com.amazonaws', name: 'aws-java-sdk-s3', version:'1.11.192'
-    compile group: 'org.ini4j', name: 'ini4j', version:'0.5.1'
-    compile group: 'commons-io', name: 'commons-io', version:'2.5'
-    compile group: 'org.xerial', name: 'sqlite-jdbc', version:'3.7.2'
-    compile group: 'net.sf.debian-maven', name: 'debian-maven-plugin', version:'1.0.5'
-    compile group: 'net.sf.json-lib', name: 'json-lib', version:'2.4', classifier:'jdk15'
-    compile group: 'com.sparkjava', name: 'spark-core', version:'2.5.5'
-    compile group: 'org.reflections', name: 'reflections', version:'0.9.11'
-    compile group: 'com.google.guava', name: 'guava', version:'21.0'
-    compile group: 'mysql', name: 'mysql-connector-java', version:'5.1.6'
-    testCompile group: 'junit', name: 'junit', version:'4.11'
+	compile group: 'org.slf4j', name: 'slf4j-simple', version:'1.7.21'
+	compile group: 'org.springframework', name: 'spring-context', version:'4.3.6.RELEASE'
+	compile group: 'com.amazonaws', name: 'aws-java-sdk-s3', version:'1.11.192'
+	compile group: 'org.ini4j', name: 'ini4j', version:'0.5.1'
+	compile group: 'commons-io', name: 'commons-io', version:'2.5'
+	compile group: 'org.xerial', name: 'sqlite-jdbc', version:'3.7.2'
+	compile group: 'net.sf.debian-maven', name: 'debian-maven-plugin', version:'1.0.5'
+	compile group: 'net.sf.json-lib', name: 'json-lib', version:'2.4', classifier:'jdk15'
+	compile group: 'com.sparkjava', name: 'spark-core', version:'2.5.5'
+	compile group: 'org.reflections', name: 'reflections', version:'0.9.11'
+	compile group: 'com.google.guava', name: 'guava', version:'21.0'
+	compile group: 'mysql', name: 'mysql-connector-java', version:'5.1.6'
+
+	// Use JUnit test framework
+	testImplementation 'junit:junit:4.12'
+	testCompile group: 'junit', name: 'junit', version:'4.11'
+
+	clover 'org.openclover:clover:4.2.0'
+}
+
+// When gradlew is called via the debian/rules, we need to know which version is required.
+task wrapper(type: Wrapper) {
+	gradleVersion = '4.0.2'
+}
+
+task junitTest(type: Test) {
+	maxParallelForks 4
+
+	reports {
+		junitXml {
+			enabled = true
+			destination = file("${project.projectDir}/reports")
+		}
+
+		html {
+			enabled = true
+			destination = file("${project.projectDir}/reports")
+		}
+	}
+
+	// This test should run on demand, in case of intermittent errors.
+	outputs.upToDateWhen { false }
+}
+
+/*
+ * Note that this report won't get you a coverage report, on local machines run:
+ * ./gradlew cloverGenerateReport
+ */
+test { // Extend the test to point to our custom settings
+	dependsOn junitTest
+}
+
+// Settings for the Clover coverage report -- not a task; See cloverGenerateReport
+clover {
+	def env = System.getenv()
+	def useClover = env['CLOVER']
+	useClover = (useClover != null && useClover == '1') ? true : false
+
+	enabled = useClover
+
+	report {
+		html = true
+		xml  = true
+
+		// Support capturing test results from JUnix XML report
+		testResultsInclude = 'TEST-*.xml'
+		testResultsDir = project.tasks.getByName('junitTest').reports.junitXml.destination
+	}
 }
