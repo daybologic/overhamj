@@ -36,12 +36,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import net.sf.json.*;
-
 import org.overchat.overham.Server;
 import org.overchat.overham.module.Base;
+import org.overchat.overham.module.CallStyle;
 import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.interfaces.Module;
+
+import net.sf.json.JSONObject;
 
 /**
  * This is the System module.  This provides basic services which are not
@@ -59,7 +60,7 @@ public class System extends Base implements Module {
 	}
 
 	protected Long uptime() {
-		Long uptime = new Long((java.lang.System.currentTimeMillis() - this.owner.getStartTime())/ 1000L);
+		Long uptime = new Long((java.lang.System.currentTimeMillis() - this.owner.getStartTime()) / 1000L);
 		return uptime;
 	}
 
@@ -69,7 +70,7 @@ public class System extends Base implements Module {
 
 	protected JSONObject userUptime(JSONObject output) {
 		Long uptime = this.uptime();
-		HashMap<String,Long> data = new HashMap<String,Long>();
+		HashMap<String, Long> data = new HashMap<String, Long>();
 		data.put("seconds", uptime);
 		output.accumulate("data", data);
 		return output;
@@ -137,9 +138,9 @@ public class System extends Base implements Module {
 	@Override
 	public void init(Server server) {
 		super.init(server);
-		this.userMethodMap.put("modules", null);
-		this.userMethodMap.put("uptime", null);
-		this.userMethodMap.put("error", null);
-		this.userMethodMap.put("ping", null);
+		this.registerUserMethod("modules", null, CallStyle.LEGACY);
+		this.registerUserMethod("uptime", null, CallStyle.LEGACY);
+		this.registerUserMethod("error", null, CallStyle.LEGACY);
+		this.registerUserMethod("ping", null, CallStyle.LEGACY);
 	}
 }
