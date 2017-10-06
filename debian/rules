@@ -27,6 +27,7 @@ endif
 override_dh_auto_build:
 	mkdir --parents buildSrc/src/main/java
 	./gradlew $(GRADLE_TASKS) $(GRADLE_FLAGS)
+	find .
 
 override_dh_auto_clean:
 	dh_auto_clean
