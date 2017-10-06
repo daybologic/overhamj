@@ -1,12 +1,6 @@
 #!/usr/bin/make -f
 
 GRADLE_TASKS = assemble startScripts docs
-GRADLE_EXCLUDED_PROJECTS = distributions \
-                           internalAndroidPerformanceTesting \
-                           internalTesting \
-                           internalIntegTesting \
-                           internalPerformanceTesting
-export GRADLE_VERSION = $(shell cat version.txt)
 
 # Only for debug purpose
 # export JAVA_OPTS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005
