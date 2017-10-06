@@ -104,6 +104,37 @@ task junitTest(type: Test) {
 test { // Extend the test to point to our custom settings
 	dependsOn junitTest
 }
+// When gradlew is called via the debian/rules, we need to know which version is required.
+task wrapper(type: Wrapper) {
+        gradleVersion = '4.0.2'
+}
+
+// Our deb contains not just our own jar, but all of the libs we depend on at runtime, in a lib/ subdirectory.
+// This is called from the jar task
+task copyToLib(type: Copy) {
+	into "$buildDir/output/lib"
+	from configurations.default
+}
+
+// Extend the jar task and add additional dependencies.
+jar {
+	// When we build the jar, also copy in api dependencies
+	dependsOn copyToLib
+
+	manifest {
+		attributes(
+			'Main-Class': 'org.overchat.overham.Main',
+			'Class-Path': '/etc/overhamj/ ' + configurations.runtime.files.collect { 'lib/' + it.name }.join(' ')
+		)
+	}
+
+	// Make a well known name for the application jar
+	doLast {
+		exec {
+			commandLine "ln", "-sf", "${rootProject.name}-${version}.jar", "${buildDir}/libs/${rootProject.name}.jar"
+		}
+	}
+}
 
 // Settings for the Clover coverage report -- not a task; See cloverGenerateReport
 clover {
