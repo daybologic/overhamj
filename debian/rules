@@ -35,12 +35,6 @@ override_dh_auto_clean:
 	rm -r -f debian/gradle.1 subprojects/distributions/build
 	$(RM) -r buildSrc/src/main/java
 
-override_dh_install:
-	dh_install
-	# Remove lintian warning zero-byte-file-in-doc-directory
-	rm debian/gradle-doc/usr/share/doc/gradle/dsl/dsl-standalone.html
-	rm debian/gradle-doc/usr/share/doc/gradle/dsl/sidebar.js
-
 get-orig-source:
 	uscan --download-current-version --force-download --repack --compression xz
 
