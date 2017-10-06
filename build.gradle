@@ -73,11 +73,6 @@ dependencies {
 	clover 'org.openclover:clover:4.2.0'
 }
 
-// When gradlew is called via the debian/rules, we need to know which version is required.
-task wrapper(type: Wrapper) {
-	gradleVersion = '4.0.2'
-}
-
 task junitTest(type: Test) {
 	maxParallelForks 4
 
@@ -104,6 +99,7 @@ task junitTest(type: Test) {
 test { // Extend the test to point to our custom settings
 	dependsOn junitTest
 }
+
 // When gradlew is called via the debian/rules, we need to know which version is required.
 task wrapper(type: Wrapper) {
         gradleVersion = '4.0.2'
