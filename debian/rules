@@ -11,15 +11,6 @@ include /usr/share/cdbs/1/rules/debhelper.mk
 
 GRADLE_TASKS = assemble jar
 
-# Only for debug purpose
-# export JAVA_OPTS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005
-
-# Under fakeroot Gradle will show error while creating /root/.gradle, hence
-# specifying the Gradle home location.
-# Excluding userguidePdf since PDF compiling using xhtmlrenderer requires the
-# headful JDK installed.
-# Excluding :killExistingDaemons since it runs /bin/ps which is not installed in
-# a Buildd.
 GRADLE_FLAGS = --project-prop finalRelease=true --stacktrace \
                --gradle-user-home debian/.gradlehome --no-daemon \
                $(patsubst %,-x :%:assemble,$(GRADLE_EXCLUDED_PROJECTS))
@@ -36,10 +27,5 @@ endif
 override_dh_auto_build:
 	mkdir --parents buildSrc/src/main/java
 	./gradlew $(GRADLE_TASKS) $(GRADLE_FLAGS)
-
-build-indep:
-	export GRADLE_USER_HOME=$(CURDIR); \
-	echo "Using $$GRADLE_USER_HOME for home directory during gradlew execution" && \
-	$(SHELL) ./gradlew build test cloverGenerateReport
 
 .PHONY: binary install override_dh_clean build build-arch build-indep
