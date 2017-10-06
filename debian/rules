@@ -24,6 +24,7 @@ override_dh_clean:
 	$(SHELL) ./gradlew clean
 
 build: build-arch build-indep
+	find . -name "*.jar" -type f
 
 build-arch:
 	@echo Nothing to do
