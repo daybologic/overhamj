@@ -1,6 +1,6 @@
 #!/usr/bin/make -f
 
-GRADLE_TASKS = assemble docs
+GRADLE_TASKS = assemble
 
 # Only for debug purpose
 # export JAVA_OPTS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005
