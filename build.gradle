@@ -55,7 +55,7 @@ repositories {
 dependencies {
 	compile group: 'org.slf4j', name: 'slf4j-simple', version:'1.7.21'
 	compile group: 'org.springframework', name: 'spring-context', version:'4.3.6.RELEASE'
-	runtime group: 'com.amazonaws', name: 'aws-java-sdk-s3', version:'1.11.192'
+	compile group: 'com.amazonaws', name: 'aws-java-sdk-s3', version:'1.11.192'
 	compile group: 'org.ini4j', name: 'ini4j', version:'0.5.1'
 	compile group: 'commons-io', name: 'commons-io', version:'2.5'
 	compile group: 'org.xerial', name: 'sqlite-jdbc', version:'3.7.2'
@@ -65,6 +65,19 @@ dependencies {
 	compile group: 'org.reflections', name: 'reflections', version:'0.9.11'
 	compile group: 'com.google.guava', name: 'guava', version:'21.0'
 	compile group: 'mysql', name: 'mysql-connector-java', version:'5.1.6'
+
+	runtime group: 'org.slf4j', name: 'slf4j-simple', version:'1.7.21'
+	runtime group: 'org.springframework', name: 'spring-context', version:'4.3.6.RELEASE'
+	runtime group: 'com.amazonaws', name: 'aws-java-sdk-s3', version:'1.11.192'
+	runtime group: 'org.ini4j', name: 'ini4j', version:'0.5.1'
+	runtime group: 'commons-io', name: 'commons-io', version:'2.5'
+	runtime group: 'org.xerial', name: 'sqlite-jdbc', version:'3.7.2'
+	runtime group: 'net.sf.debian-maven', name: 'debian-maven-plugin', version:'1.0.5'
+	runtime group: 'net.sf.json-lib', name: 'json-lib', version:'2.4', classifier:'jdk15'
+	runtime group: 'com.sparkjava', name: 'spark-core', version:'2.5.5'
+	runtime group: 'org.reflections', name: 'reflections', version:'0.9.11'
+	runtime group: 'com.google.guava', name: 'guava', version:'21.0'
+	runtime group: 'mysql', name: 'mysql-connector-java', version:'5.1.6'
 
 	// Use JUnit test framework
 	testImplementation 'junit:junit:4.12'
