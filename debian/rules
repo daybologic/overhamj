@@ -21,8 +21,8 @@ ifneq (,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
 	GRADLE_FLAGS += --parallel --max-workers=$(NUMTHREADS)
 endif
 
-override_dh_auto_build:
-	mkdir --parents buildSrc/src/main/java
+build-indep:
+	#mkdir --parents buildSrc/src/main/java
 	./gradlew $(GRADLE_TASKS) $(GRADLE_FLAGS)
 	find . -name "*.jar" -type f
 
