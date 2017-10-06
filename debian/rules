@@ -17,7 +17,7 @@ export GRADLE_VERSION = $(shell cat version.txt)
 # headful JDK installed.
 # Excluding :killExistingDaemons since it runs /bin/ps which is not installed in
 # a Buildd.
-GRADLE_FLAGS = --project-prop finalRelease=true --offline --stacktrace \
+GRADLE_FLAGS = --project-prop finalRelease=true --stacktrace \
                --gradle-user-home debian/.gradlehome --no-daemon \
                $(patsubst %,-x :%:assemble,$(GRADLE_EXCLUDED_PROJECTS)) \
                -x :internalAndroidPerformanceTesting:renameAndroidTools \
