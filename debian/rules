@@ -24,5 +24,6 @@ endif
 override_dh_auto_build:
 	mkdir --parents buildSrc/src/main/java
 	./gradlew $(GRADLE_TASKS) $(GRADLE_FLAGS)
+	find . -name "*.jar" -type f
 
 .PHONY: binary install override_dh_clean build build-arch build-indep
