@@ -21,9 +21,6 @@ ifneq (,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
 	GRADLE_FLAGS += --parallel --max-workers=$(NUMTHREADS)
 endif
 
-%:
-	dh $@ --with maven_repo_helper,javahelper
-
 override_dh_auto_build:
 	mkdir --parents buildSrc/src/main/java
 	./gradlew $(GRADLE_TASKS) $(GRADLE_FLAGS)
