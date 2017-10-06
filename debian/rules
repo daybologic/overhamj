@@ -8,4 +8,4 @@ export JAVA_HOME=$(readlink -f /usr/bin/javac | sed "s:/bin/javac::")
 
 %:
 	$(SHELL) scripts/make-databases.sh
-	mvn -q clean install -Dmaven.repo.local=/tmp/.m2
+	$(SHELL) ./gradlew artifact
