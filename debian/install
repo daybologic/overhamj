@@ -1,2 +1,2 @@
-build/libs/*.jar usr/bin/
-target/dependency/*.jar usr/lib/overhamj/
+build/libs/*.jar usr/bin
+build/output/lib/*.jar usr/lib/overhamj
