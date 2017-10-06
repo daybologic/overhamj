@@ -1,6 +1,15 @@
 #!/usr/bin/make -f
 
-GRADLE_TASKS = assemble
+# TODO: On Debian Stretch, we may be able to use the following construct
+#%:
+#	dh $@ --buildsystem=gradle
+
+export DH_VERBOSE=0
+export JAVA_HOME=$(readlink -f /usr/bin/javac | sed "s:/bin/javac::")
+
+include /usr/share/cdbs/1/rules/debhelper.mk
+
+GRADLE_TASKS = assemble jar
 
 # Only for debug purpose
 # export JAVA_OPTS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005
@@ -27,21 +36,10 @@ endif
 override_dh_auto_build:
 	mkdir --parents buildSrc/src/main/java
 	./gradlew $(GRADLE_TASKS) $(GRADLE_FLAGS)
-	find . -name "*.jar" -type f
 
-override_dh_auto_clean:
-	dh_auto_clean
-	find . -wholename .*build/generated-resources | xargs echo | sed -e 's^build/generated-resources^build^g' | xargs rm -Rf
-	rm -r -f .gradle debian/.gradlehome buildSrc/.gradle buildSrc/build build
-	rm -r -f debian/gradle.1 subprojects/distributions/build
-	$(RM) -r buildSrc/src/main/java
+build-indep:
+	export GRADLE_USER_HOME=$(CURDIR); \
+	echo "Using $$GRADLE_USER_HOME for home directory during gradlew execution" && \
+	$(SHELL) ./gradlew build test cloverGenerateReport
 
-get-orig-source:
-	uscan --download-current-version --force-download --repack --compression xz
-
-# since gradle build-depends on itself, a way to generate a deb from upstream
-# binary distribution is provided with this target. With the resulting .deb,
-# gradle can be rebuilt from source.
-bootstrap:
-	cd $(dir $(firstword $(MAKEFILE_LIST)))../ && \
-	./debian/bootstrap.sh
+.PHONY: binary install override_dh_clean build build-arch build-indep

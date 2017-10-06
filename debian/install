@@ -1,1 +1,2 @@
 build/libs/*.jar usr/bin/
+build/output/lib/*.jar usr/lib/overhamj/
