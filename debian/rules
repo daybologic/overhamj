@@ -14,8 +14,6 @@ GRADLE_TASKS = assemble startScripts docs
 GRADLE_FLAGS = --project-prop finalRelease=true --stacktrace \
                --gradle-user-home debian/.gradlehome --no-daemon \
                $(patsubst %,-x :%:assemble,$(GRADLE_EXCLUDED_PROJECTS)) \
-               -x :internalAndroidPerformanceTesting:renameAndroidTools \
-               -x :internalAndroidPerformanceTesting:jar \
                -x userguidePdf -x :killExistingDaemons
 
 # Support for DEB_BUILD_OPTIONS parallel=n
