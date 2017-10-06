@@ -13,8 +13,7 @@ GRADLE_TASKS = assemble startScripts docs
 # a Buildd.
 GRADLE_FLAGS = --project-prop finalRelease=true --stacktrace \
                --gradle-user-home debian/.gradlehome --no-daemon \
-               $(patsubst %,-x :%:assemble,$(GRADLE_EXCLUDED_PROJECTS)) \
-               -x userguidePdf -x :killExistingDaemons
+               $(patsubst %,-x :%:assemble,$(GRADLE_EXCLUDED_PROJECTS))
 
 # Support for DEB_BUILD_OPTIONS parallel=n
 ifneq (,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
