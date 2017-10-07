@@ -108,7 +108,7 @@ public class HamDatabase {
 			Section section = config.getSection("db");
 
 			this.dynamicConnection = DriverManager.getConnection(String.format(
-				"jdbc:mysql://%s/%s?user=%s&password=%s",
+				"jdbc:mysql://%s/%s?user=%s&password=%s&autoReconnect=true",
 				section.get("host"),
 				section.get("name"),
 				section.get("user"),
