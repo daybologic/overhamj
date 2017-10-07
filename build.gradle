@@ -28,6 +28,10 @@ sourceSets {
 		java {
 			srcDir "${project.projectDir}/test/org/overchat"
 		}
+
+		resources {
+			srcDir "${project.projectDir}/test/main/resources"
+		}
 	}
 }
 
