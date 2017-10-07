@@ -266,8 +266,20 @@ public class Recordings extends Base implements Module {
 					new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT)
 				);
 			}
-			String earliest = when.substring(0, dashSep);
-			String latest = when.substring(dashSep + 1, when.length());
+
+			String earliestStr = when.substring(0, dashSep);
+			String latestStr = when.substring(dashSep + 1, when.length());
+			
+			Integer earliest = Integer.valueOf(earliestStr);
+			Integer latest = Integer.valueOf(latestStr);
+
+			if (latest < earliest) {
+				return new ReturnData(
+					this.buildErrorForUser(output, ExitCodes.RANGE),
+					new HTTPStatus(400, ExitCodes.RANGE)
+				);
+			}
+
 			q.append("(UNIX_TIMESTAMP(whenStart) >= ? AND UNIX_TIMESTAMP(whenStart) <= ?) ");
 			boundParams.add(earliest);
 			boundParams.add(latest);
