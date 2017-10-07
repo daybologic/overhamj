@@ -11,7 +11,7 @@ include /usr/share/cdbs/1/rules/debhelper.mk
 binary:
 	export GRADLE_USER_HOME=$(CURDIR); \
 	echo "Using $$GRADLE_USER_HOME for home directory during gradlew execution" && \
-	$(SHELL) ./gradlew jar
+	$(SHELL) ./gradlew jar test
 
 install:
 	export GRADLE_USER_HOME=$(CURDIR); \
@@ -24,7 +24,6 @@ override_dh_clean:
 	$(SHELL) ./gradlew clean
 
 build: build-arch build-indep
-	find . -name "*.jar" -type f
 
 build-arch:
 	@echo Nothing to do
