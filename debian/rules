@@ -1,11 +1,36 @@
 #!/usr/bin/make -f
-
-include /usr/share/cdbs/1/rules/debhelper.mk
-include /usr/share/cdbs/1/class/javahelper.mk
+# TODO: On Debian Stretch, we may be able to use the following construct
+#%:
+#	dh $@ --buildsystem=gradle
 
 export DH_VERBOSE=0
 export JAVA_HOME=$(readlink -f /usr/bin/javac | sed "s:/bin/javac::")
 
-%:
-	$(SHELL) scripts/make-databases.sh
-	mvn -q clean install -Dmaven.repo.local=/tmp/.m2
+include /usr/share/cdbs/1/rules/debhelper.mk
+
+binary:
+	export GRADLE_USER_HOME=$(CURDIR); \
+	echo "Using $$GRADLE_USER_HOME for home directory during gradlew execution" && \
+	$(SHELL) ./gradlew jar
+
+install:
+	export GRADLE_USER_HOME=$(CURDIR); \
+	echo "Using $$GRADLE_USER_HOME for home directory during gradlew execution" && \
+	$(SHELL) ./gradlew assemble
+
+override_dh_clean:
+	export GRADLE_USER_HOME=$(CURDIR); \
+	echo "Using $$GRADLE_USER_HOME for home directory during gradlew execution" && \
+	$(SHELL) ./gradlew clean
+
+build: build-arch build-indep
+
+build-arch:
+	@echo Nothing to do
+
+build-indep:
+	export GRADLE_USER_HOME=$(CURDIR); \
+	echo "Using $$GRADLE_USER_HOME for home directory during gradlew execution" && \
+	$(SHELL) ./gradlew build test cloverGenerateReport
+
+.PHONY: binary install override_dh_clean build build-arch build-indep

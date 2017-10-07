@@ -79,7 +79,7 @@ public class Server {
 		Thread.currentThread().setContextClassLoader(classLoader);
 		this.startTime = java.lang.System.currentTimeMillis();
 		this.config = new Configuration();
-		this.s3Client = new AmazonS3Client(new ProfileCredentialsProvider("src/main/resources/overhamj.ini", "s3"));
+		this.s3Client = new AmazonS3Client(new ProfileCredentialsProvider("/etc/overham/overhamj.ini", "s3"));
 		this.hamDatabase = new HamDatabase(config);
 	}
 
