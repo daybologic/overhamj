@@ -11,7 +11,7 @@ include /usr/share/cdbs/1/rules/debhelper.mk
 binary:
 	export GRADLE_USER_HOME=$(CURDIR); \
 	echo "Using $$GRADLE_USER_HOME for home directory during gradlew execution" && \
-	$(SHELL) ./gradlew jar test
+	$(SHELL) ./gradlew jar
 
 install:
 	export GRADLE_USER_HOME=$(CURDIR); \
