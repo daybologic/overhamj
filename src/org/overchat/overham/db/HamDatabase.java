@@ -107,16 +107,28 @@ public class HamDatabase {
 		if (null == this.dynamicConnection) {
 			Section section = config.getSection("db");
 
-			this.dynamicConnection = DriverManager.getConnection(String.format(
-				"jdbc:mysql://%s/%s?user=%s&password=%s",
-				section.get("host"),
-				section.get("name"),
-				section.get("user"),
-				section.get("password")
-			));
+			this.makeConnectionString(section, false); // Log a redacted connection string
+			final String realConnectionString = this.makeConnectionString(section, true);
+			this.dynamicConnection = DriverManager.getConnection(realConnectionString);
 		}
 
 		return this.dynamicConnection;
+	}
+
+	private final String makeConnectionString(Section section, final Boolean real) {
+		final String connectionString = String.format(
+			"jdbc:mysql://%s/%s?user=%s&password=%s&autoReconnect=true",
+			section.get("host"),
+			section.get("name"),
+			section.get("user"),
+			((real) ? (section.get("password")) : ("<REDACTED>"))
+		);
+
+		if (!real) {
+			java.lang.System.out.println(connectionString);
+		}
+
+		return connectionString;
 	}
 
 	/**
@@ -135,6 +147,7 @@ public class HamDatabase {
 		do {
 			try {
 				if (statement == null) {
+					java.lang.System.out.println(query);
 					if (dynamic) {
 						statement = this.connectDynamic().prepareStatement(query);
 					} else {
