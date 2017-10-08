@@ -205,7 +205,6 @@ public class Recordings extends Base implements Module {
 		return new ReturnData(output);
 	}
 
-	// FIXME: Need to ensure all criteria are integer, for security
 	public ReturnData userSearch(JSONObject output, Map<String, String> methodParams) {
 		List<String> implemented = new ArrayList<String>(2);
 		List<Object> boundParams = new ArrayList<Object>();
