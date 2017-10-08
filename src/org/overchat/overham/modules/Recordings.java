@@ -235,28 +235,34 @@ public class Recordings extends Base implements Module {
 
 		if (hzFreq != null) { // Optional
 			int dashSep = hzFreq.indexOf("-");
-			if (dashSep == -1) { // Oops, you didn't put a hyphen for the frequency lower-upper
-				return new ReturnData(
-					this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT),
-					new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT)
-				);
+			String lowestStr;
+			Integer lowest;
+
+			if (dashSep == -1) { // You didn't put a hyphen for the frequency lower-upper, must a specific frequency
+				lowestStr = hzFreq;
+
+				lowest = Integer.valueOf(lowestStr);
+
+				q.append("hzFreq = ? ");
+				boundParams.add(lowest);
+			} else {
+				lowestStr = hzFreq.substring(0, dashSep);
+				String highestStr = hzFreq.substring(dashSep + 1, hzFreq.length());
+
+				lowest = Integer.valueOf(lowestStr);
+				Integer highest = Integer.valueOf(highestStr);
+
+				if (highest < lowest) {
+					return new ReturnData(
+						this.buildErrorForUser(output, ExitCodes.RANGE),
+						new HTTPStatus(400, ExitCodes.RANGE)
+					);
+				}
+
+				q.append("hzFreq BETWEEN ? AND ? ");
+				boundParams.add(lowest);
+				boundParams.add(highest);
 			}
-			String lowestStr = hzFreq.substring(0, dashSep);
-			String highestStr = hzFreq.substring(dashSep + 1, hzFreq.length());
-
-			Integer lowest = Integer.valueOf(lowestStr);
-			Integer highest = Integer.valueOf(highestStr);
-
-			if (highest < lowest) {
-				return new ReturnData(
-					this.buildErrorForUser(output, ExitCodes.RANGE),
-					new HTTPStatus(400, ExitCodes.RANGE)
-				);
-			}
-
-			q.append("hzFreq BETWEEN ? AND ? ");
-			boundParams.add(lowest);
-			boundParams.add(highest);
 		}
 
 		if (boundParams.size() > 0) {
