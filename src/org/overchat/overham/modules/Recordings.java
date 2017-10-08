@@ -270,30 +270,34 @@ public class Recordings extends Base implements Module {
 		}
 
 		if (when != null) { // Optional
+			String earliestStr;
+			Integer earliest;
+
 			int dashSep = when.indexOf("-");
-			if (dashSep == -1) { // Oops
-				return new ReturnData(
-					this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT),
-					new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT)
-				);
+			if (dashSep == -1) { // No hyphen? Must not be a range but a specific time
+				earliestStr = when;
+				earliest = Integer.valueOf(earliestStr);
+
+				q.append("(UNIX_TIMESTAMP(whenStart) = ?) ");
+				boundParams.add(earliest);
+			} else {
+				earliestStr = when.substring(0, dashSep);
+				String latestStr = when.substring(dashSep + 1, when.length());
+
+				earliest = Integer.valueOf(earliestStr);
+				Integer latest = Integer.valueOf(latestStr);
+
+				if (latest < earliest) {
+					return new ReturnData(
+						this.buildErrorForUser(output, ExitCodes.RANGE),
+						new HTTPStatus(400, ExitCodes.RANGE)
+					);
+				}
+
+				q.append("(UNIX_TIMESTAMP(whenStart) >= ? AND UNIX_TIMESTAMP(whenStart) <= ?) ");
+				boundParams.add(earliest);
+				boundParams.add(latest);
 			}
-
-			String earliestStr = when.substring(0, dashSep);
-			String latestStr = when.substring(dashSep + 1, when.length());
-			
-			Integer earliest = Integer.valueOf(earliestStr);
-			Integer latest = Integer.valueOf(latestStr);
-
-			if (latest < earliest) {
-				return new ReturnData(
-					this.buildErrorForUser(output, ExitCodes.RANGE),
-					new HTTPStatus(400, ExitCodes.RANGE)
-				);
-			}
-
-			q.append("(UNIX_TIMESTAMP(whenStart) >= ? AND UNIX_TIMESTAMP(whenStart) <= ?) ");
-			boundParams.add(earliest);
-			boundParams.add(latest);
 		}
 
 		q.append("ORDER BY whenStart LIMIT 1000");
