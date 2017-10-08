@@ -1,3 +1,36 @@
+overhamj (2.1.1) stable; urgency=low
+
+  * Headline changes:
+  * Merged Gradle support
+  * Resolved issues with config file packaging as part of Gradle migration
+  * Main page had wrong MIME type and visitors saw HTML! Sorry about that!
+  * Ranges no longer necessary for search criteria
+
+  * The following is an abridged changelog of important differences from 2.1.0:
+  * d9475f068896: Sack off pom.xml (Maven)
+  * 055055f84c4f: Trying to access config without absolute path
+  * 9d88cf338953: Use absolute path to ini
+  * 3eec7ced6816: Update mysql-connector-java to 5.1.18
+  * 5aa3b40e39c9: Added &autoReconnect=true (HamDatabase)
+  * 9b6e1b1270d8: Write makeConnectionString to dump connection string
+  * f5ab4d314d7a: Don't install dummy config
+  * 35844a6be45a: Move redacted config under test hierarchy
+  * 46a8b2c49957: Try to fix the bitbucket pipeline
+  * ac4a34463910: Implement bad range detection on 'when' to search
+  * 0d21cc113234: Added missing classpathentry to .classpath (Eclipse) for AWS and init4j
+  * b81bbae667c4: Migrate to org.eclipse.buildship.core.gradleprojectbuilder
+  * 6f077787e07b: Attempt to remove test which triggers a bug
+  * e64e14744e29: Refresh dependencies for Eclipse
+  * 3913aa7e779d: FIXME about integer has been addressed
+  * 11d1cd858202: Fix src/main/resources/ in Eclipse.
+  * 146f4b9e2c9b: Handle situation where recording is missing from the bucket
+  * 0c170be9c4d4: Debug the SQL
+  * 418c4a06d2f9: Handle single values for hzFreq
+  * 8312eb6adca4: Support single agument when
+  * 7c5f184a30bc: Fix index wrong MIME type
+
+ -- Duncan Ross Palmer <palmer@overchat.org>  Sun, 08 Oct 2017 16:20:21 +0100
+
 overhamj (2.1.0) stable; urgency=low
 
   * 294b356fd859: Merged in f/201705-qcode-dump (pull request #16)
