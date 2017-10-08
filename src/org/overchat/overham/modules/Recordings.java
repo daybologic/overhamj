@@ -49,6 +49,7 @@ import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.ReturnData;
 import org.overchat.overham.module.interfaces.Module;
 
+import com.amazonaws.services.s3.model.AmazonS3Exception;
 import com.amazonaws.services.s3.model.GetObjectRequest;
 import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.services.s3.model.S3ObjectInputStream;
@@ -123,9 +124,14 @@ public class Recordings extends Base implements Module {
 					return new ReturnData(null, null, new HTTPStatus(501, ExitCodes.TRY_LATER));
 				} else {
 					final String bucketName = "19ece944-89d6-11e7-a14b-a413fd9bf184";
+					S3Object s3Object;
 
 					java.lang.System.out.println("Fetching recording \"" + id + "\"");
-					S3Object s3Object = this.owner.getS3Client().getObject(new GetObjectRequest(bucketName, id));
+					try {
+						s3Object = this.owner.getS3Client().getObject(new GetObjectRequest(bucketName, id));
+					} catch (AmazonS3Exception e) {
+						return new ReturnData(null, null, new HTTPStatus(e.getStatusCode(), ExitCodes.NOT_FOUND));
+					}
 					java.lang.System.out.println(s3Object);
 					objectStream = s3Object.getObjectContent();
 
@@ -205,7 +211,6 @@ public class Recordings extends Base implements Module {
 		return new ReturnData(output);
 	}
 
-	// FIXME: Need to ensure all criteria are integer, for security
 	public ReturnData userSearch(JSONObject output, Map<String, String> methodParams) {
 		List<String> implemented = new ArrayList<String>(2);
 		List<Object> boundParams = new ArrayList<Object>();
@@ -230,28 +235,34 @@ public class Recordings extends Base implements Module {
 
 		if (hzFreq != null) { // Optional
 			int dashSep = hzFreq.indexOf("-");
-			if (dashSep == -1) { // Oops, you didn't put a hyphen for the frequency lower-upper
-				return new ReturnData(
-					this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT),
-					new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT)
-				);
+			String lowestStr;
+			Integer lowest;
+
+			if (dashSep == -1) { // You didn't put a hyphen for the frequency lower-upper, must a specific frequency
+				lowestStr = hzFreq;
+
+				lowest = Integer.valueOf(lowestStr);
+
+				q.append("hzFreq = ? ");
+				boundParams.add(lowest);
+			} else {
+				lowestStr = hzFreq.substring(0, dashSep);
+				String highestStr = hzFreq.substring(dashSep + 1, hzFreq.length());
+
+				lowest = Integer.valueOf(lowestStr);
+				Integer highest = Integer.valueOf(highestStr);
+
+				if (highest < lowest) {
+					return new ReturnData(
+						this.buildErrorForUser(output, ExitCodes.RANGE),
+						new HTTPStatus(400, ExitCodes.RANGE)
+					);
+				}
+
+				q.append("hzFreq BETWEEN ? AND ? ");
+				boundParams.add(lowest);
+				boundParams.add(highest);
 			}
-			String lowestStr = hzFreq.substring(0, dashSep);
-			String highestStr = hzFreq.substring(dashSep + 1, hzFreq.length());
-
-			Integer lowest = Integer.valueOf(lowestStr);
-			Integer highest = Integer.valueOf(highestStr);
-
-			if (highest < lowest) {
-				return new ReturnData(
-					this.buildErrorForUser(output, ExitCodes.RANGE),
-					new HTTPStatus(400, ExitCodes.RANGE)
-				);
-			}
-
-			q.append("hzFreq BETWEEN ? AND ? ");
-			boundParams.add(lowest);
-			boundParams.add(highest);
 		}
 
 		if (boundParams.size() > 0) {
@@ -259,18 +270,34 @@ public class Recordings extends Base implements Module {
 		}
 
 		if (when != null) { // Optional
+			String earliestStr;
+			Integer earliest;
+
 			int dashSep = when.indexOf("-");
-			if (dashSep == -1) { // Oops
-				return new ReturnData(
-					this.buildErrorForUser(output, ExitCodes.MALFORMED_ARGUMENT),
-					new HTTPStatus(400, ExitCodes.MALFORMED_ARGUMENT)
-				);
+			if (dashSep == -1) { // No hyphen? Must not be a range but a specific time
+				earliestStr = when;
+				earliest = Integer.valueOf(earliestStr);
+
+				q.append("(UNIX_TIMESTAMP(whenStart) = ?) ");
+				boundParams.add(earliest);
+			} else {
+				earliestStr = when.substring(0, dashSep);
+				String latestStr = when.substring(dashSep + 1, when.length());
+
+				earliest = Integer.valueOf(earliestStr);
+				Integer latest = Integer.valueOf(latestStr);
+
+				if (latest < earliest) {
+					return new ReturnData(
+						this.buildErrorForUser(output, ExitCodes.RANGE),
+						new HTTPStatus(400, ExitCodes.RANGE)
+					);
+				}
+
+				q.append("(UNIX_TIMESTAMP(whenStart) >= ? AND UNIX_TIMESTAMP(whenStart) <= ?) ");
+				boundParams.add(earliest);
+				boundParams.add(latest);
 			}
-			String earliest = when.substring(0, dashSep);
-			String latest = when.substring(dashSep + 1, when.length());
-			q.append("(UNIX_TIMESTAMP(whenStart) >= ? AND UNIX_TIMESTAMP(whenStart) <= ?) ");
-			boundParams.add(earliest);
-			boundParams.add(latest);
 		}
 
 		q.append("ORDER BY whenStart LIMIT 1000");

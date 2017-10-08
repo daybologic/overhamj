@@ -45,6 +45,7 @@ import java.util.UUID;
 
 import org.overchat.overham.Response;
 import org.overchat.overham.Server;
+import org.overchat.overham.module.CallStyle;
 
 import net.sf.json.JSONObject;
 
@@ -144,7 +145,7 @@ public abstract class Base {
 
 	protected void registerUserMethod(final String methodName, final String mimeType, final CallStyle callStyle) {
 		final String defaultMimeType = "application/json";
-		this.userMethodMap.put(methodName, null);
+		this.userMethodMap.put(methodName, 0);
 		this.userMethodMimeMap.put(methodName, mimeType == null ? defaultMimeType : mimeType);
 		this.userMethodCallStyleMap.put(methodName, callStyle);
 	}
