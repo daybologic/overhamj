@@ -147,6 +147,7 @@ public class HamDatabase {
 		do {
 			try {
 				if (statement == null) {
+					java.lang.System.out.println(query);
 					if (dynamic) {
 						statement = this.connectDynamic().prepareStatement(query);
 					} else {
