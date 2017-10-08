@@ -102,7 +102,7 @@ public class Index extends Base implements Module {
 	public void init(Server server) {
 		super.init(server);
 		this.registerUserMethod("routes", null, CallStyle.LEGACY);
-		this.registerUserMethod("", null, CallStyle.LEGACY); // Special entry for '/index' itself
+		this.registerUserMethod("", "text/html", CallStyle.LEGACY); // Special entry for '/index' itself
 	}
 
 	private String readIndex() {
