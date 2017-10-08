@@ -49,6 +49,7 @@ import org.overchat.overham.module.ExitCodes;
 import org.overchat.overham.module.ReturnData;
 import org.overchat.overham.module.interfaces.Module;
 
+import com.amazonaws.services.s3.model.AmazonS3Exception;
 import com.amazonaws.services.s3.model.GetObjectRequest;
 import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.services.s3.model.S3ObjectInputStream;
@@ -123,9 +124,14 @@ public class Recordings extends Base implements Module {
 					return new ReturnData(null, null, new HTTPStatus(501, ExitCodes.TRY_LATER));
 				} else {
 					final String bucketName = "19ece944-89d6-11e7-a14b-a413fd9bf184";
+					S3Object s3Object;
 
 					java.lang.System.out.println("Fetching recording \"" + id + "\"");
-					S3Object s3Object = this.owner.getS3Client().getObject(new GetObjectRequest(bucketName, id));
+					try {
+						s3Object = this.owner.getS3Client().getObject(new GetObjectRequest(bucketName, id));
+					} catch (AmazonS3Exception e) {
+						return new ReturnData(null, null, new HTTPStatus(e.getStatusCode(), ExitCodes.NOT_FOUND));
+					}
 					java.lang.System.out.println(s3Object);
 					objectStream = s3Object.getObjectContent();
 
