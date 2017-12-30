@@ -269,13 +269,15 @@ public class Recordings extends Base implements Module {
 						case "MHz" : {
 							lowest *= 1000000;
 							highest *= 1000000;
+							break;
 						}
 						case "kHz" : {
 							lowest *= 1000;
 							highest *= 1000;
+							break;
 						}
 						case "Hz" : {
-							// No action but totally legal
+							break; // No action but totally legal
 						}
 						default : {
 							return new ReturnData(
