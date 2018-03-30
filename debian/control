@@ -3,7 +3,7 @@ Section: net
 Priority: extra
 Maintainer: Duncan Ross Palmer <palmer@overchat.org>
 Build-Depends: debhelper (>= 9),
- java8-jdk,
+ default-jdk,
  maven,
  javahelper,
  cdbs,
@@ -16,7 +16,7 @@ Package: overhamj
 Architecture: all
 Depends: ${shlibs:Depends},
  ${misc:Depends},
- java8-runtime,
+ default-jre-headless,
  binfmt-support,
 Description: OverHam amateur radio serices
  Java-based REST server based on Spark.
