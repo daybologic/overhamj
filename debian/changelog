@@ -1,3 +1,9 @@
+overhamj (2.2.0) stable; urgency=medium
+
+  * freqtype support in recordings/search
+
+ -- Duncan Ross Palmer <palmer@overchat.org>  Fri, 30 Mar 2018 21:54:36 +0100
+
 overhamj (2.1.2) stable; urgency=low
 
   * index.html fixes and additions only.
