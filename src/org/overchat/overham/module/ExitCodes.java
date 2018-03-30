@@ -108,7 +108,7 @@ public enum ExitCodes {
 	},
 
 	/**
-	 * NO_SUCH_COMMANND
+	 * NO_SUCH_COMMAND
 	 * The module does not support this command.  This is different from
 	 * $UNIMPLEMENTED, which means the command is recognized but not
 	 * supported.  This is most likey a user-error.
